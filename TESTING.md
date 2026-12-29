@@ -89,6 +89,21 @@ Verified against the built production bundle (`npm run build` → `dist/`) at `h
 4. Swapped the Balcony Railings service preview card to `inset-balcony-guardrail` to remove a corner phone watermark fragment.
 5. Updated mobile division tab labels (`01 Fabrication Works`, `02 Products & Accessories`) with wrapping so both tabs remain fully readable on `320px–390px` screens.
 
+## Architectural storefront shutter redesign verification
+
+Verified against the built production bundle (`npm run build` → `dist/`, built in `3.44s`) served locally at `http://127.0.0.1:4173` via `tests/check_site.py`.
+
+| Area | Status | Actual Result |
+| --- | --- | --- |
+| Production build (`npm run build`) | **PASS** | `3.44s`; `dist/index.html` `3.80 kB`, `index--uVlkNP2.js` `381.11 kB` (`119.29 kB` gzip), `Quotation-CFFVNXYB.js` `12.57 kB` lazy chunk, `index-B4o9DDNM.css` `53.77 kB` (`11.57 kB` gzip) |
+| Architectural shutter palette & structure | **PASS** | Dark gunmetal & brushed steel slats (`#101214`, `#191C20`, `#343A40`, `#AEB4BA`, `#FF8A24`, `#F4F2ED`), side pillars with vertical recessed sconces & C-channels, 5 overhead canopy downlights (3 on mobile), extruded bottom locking rail, chamfered corner frame |
+| Official VMK logo & 5 services | **PASS** | Undistorted `vmk-logo-256.webp` (`aspect 1:1`), `VMK SS STEEL` / `SALES & WELDING WORKS`, Lucide icons for `Gates`, `Railings`, `Doors`, `Grills`, `Fabrication` |
+| One-time session shutter & triggers | **PASS** | Scroll wheel, touch swipe, keyboard (`Tab` focus + `ArrowDown`), and `Enter Shop` button trigger irreversible opening; no reverse on upward scroll; persists via `vmk_shutter_completed_v1` across route nav & same-tab reload; replays in fresh tab; bypasses under `prefers-reduced-motion` |
+| Shutter responsive fit & overlap checks | **PASS** | Verified `320×568`, `360×640`, `430×932`, `768×1024`, `1024×768`, `1280×720`, `1440×900`, `1920×1080`, and `390×844` (logo undistorted, `Enter Shop` >= `44px` tall, zero clipping/overlap) |
+| Full 10-width overflow sweep (all 7 routes) | **PASS** | Zero horizontal overflow (`<= 1px`) at `320`, `360`, `375`, `390`, `430`, `768`, `1024`, `1280`, `1440`, `1920px` |
+| Mobile 4× CPU-throttled shutter frames (`390×844`) | **PASS** | `53` frames, avg **`18.9 ms` (`53.0 fps`)**, max `83.3 ms`; mobile loaded `hero-architectural-800.webp` |
+| WebP assets, SEO, JSON-LD, `robots.txt`, `sitemap.xml`, Privacy dialog | **PASS** | `13` studio + `76` project + responsive logo/hero WebPs verified; zero console/page errors |
+
 ## Re-run tests
 
 ```bash

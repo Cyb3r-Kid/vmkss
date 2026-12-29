@@ -525,8 +525,9 @@ h2 em {
 }
 
 .brand-logo-img--shutter {
-  width: 136px;
-  height: 136px;
+  width: clamp(128px, 11vw, 152px);
+  height: clamp(128px, 11vw, 152px);
+  display: block;
 }
 
 .desktop {
@@ -599,8 +600,9 @@ h2 em {
 }
 
 /* ============================================================================
-   ONE-TIME GPU-COMPOSITED METALLIC ROLLING SHUTTER
-   Zero ScrollTrigger · Single repeating-linear-gradient slat curtain
+   ONE-TIME ARCHITECTURAL INDUSTRIAL STOREFRONT SHUTTER
+   Palette: #101214 | #191C20 | #343A40 | #AEB4BA | #FF8A24 | #F4F2ED
+   Zero ScrollTrigger · Single repeating-linear-gradient steel slat curtain
    ============================================================================ */
 html.shutter-locked,
 html.shutter-locked body {
@@ -609,6 +611,15 @@ html.shutter-locked body {
 }
 
 .shutter-overlay {
+  --sh-graphite: #101214;
+  --sh-charcoal: #191c20;
+  --sh-gunmetal: #343a40;
+  --sh-silver: #aeb4ba;
+  --sh-amber: #ff8a24;
+  --sh-offwhite: #f4f2ed;
+  --sh-pillar-w: clamp(16px, 4vw, 68px);
+  --sh-canopy-h: clamp(46px, 7.6vh, 78px);
+
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -617,179 +628,423 @@ html.shutter-locked body {
   touch-action: none;
 }
 
+/* Single GPU-composited curtain containing steel slats, brand & bottom rail */
 .shutter-curtain {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: #2b3036;
+  background: var(--sh-graphite);
   transform: translate3d(0, 0, 0);
 }
 
 .shutter-overlay.is-opening .shutter-curtain,
-.shutter-overlay.is-opening .shutter-housing {
-  will-change: transform;
+.shutter-overlay.is-opening .shutter-housing,
+.shutter-overlay.is-opening .shutter-pillar {
+  will-change: transform, opacity;
 }
 
-/* Single-element realistic brushed satin stainless-steel horizontal slats */
+/* Realistic dark gunmetal & brushed stainless-steel horizontal slats */
 .shutter-surface {
   position: relative;
   flex: 1;
   min-height: 0;
-  background-color: #9ba1a6;
+  overflow: hidden;
+  background-color: #191c20;
   background-image:
     linear-gradient(
-      102deg,
-      rgba(22, 26, 30, 0.28) 0%,
-      rgba(255, 255, 255, 0.14) 22%,
-      rgba(255, 255, 255, 0.02) 48%,
-      rgba(255, 255, 255, 0.12) 74%,
-      rgba(22, 26, 30, 0.34) 100%
+      to bottom,
+      rgba(12, 14, 16, 0.45) 0%,
+      rgba(16, 18, 20, 0.08) 18%,
+      rgba(16, 18, 20, 0.14) 55%,
+      rgba(10, 12, 14, 0.62) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(8, 10, 12, 0.66) 0%,
+      rgba(12, 14, 16, 0.12) 12%,
+      rgba(174, 180, 186, 0.05) 36%,
+      rgba(244, 242, 237, 0.08) 50%,
+      rgba(174, 180, 186, 0.04) 64%,
+      rgba(12, 14, 16, 0.12) 88%,
+      rgba(8, 10, 12, 0.66) 100%
     ),
     repeating-linear-gradient(
       to bottom,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 1px,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
       transparent 1px,
       transparent 3px
     ),
     repeating-linear-gradient(
       to bottom,
-      #25292d 0px,
-      #4a5056 2px,
-      #8b9298 6px,
-      #b9bfc4 12px,
-      #aeb4b9 19px,
-      #878e94 28px,
-      #596066 34px,
-      #2e3338 36px,
-      #1b1f23 38px
+      #0a0c0e 0px,
+      #14171a 1px,
+      #2a3036 3px,
+      #424950 7px,
+      #596169 12px,
+      #4b5259 17px,
+      #343a40 24px,
+      #23282d 31px,
+      #14171a 35px,
+      #0a0c0e 37px
     );
 }
 
-/* Refined architectural satin-graphite sign plate with official VMK emblem */
+/* Soft recessed architectural downlight cones grazing upper steel slats */
+.shutter-light-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 14% 48% at 18% var(--sh-canopy-h), rgba(255, 198, 142, 0.19) 0%, rgba(255, 138, 36, 0.06) 38%, transparent 74%),
+    radial-gradient(ellipse 14% 52% at 34% var(--sh-canopy-h), rgba(255, 210, 166, 0.2) 0%, rgba(255, 138, 36, 0.06) 40%, transparent 74%),
+    radial-gradient(ellipse 18% 58% at 50% var(--sh-canopy-h), rgba(255, 218, 182, 0.24) 0%, rgba(255, 138, 36, 0.07) 42%, transparent 76%),
+    radial-gradient(ellipse 14% 52% at 66% var(--sh-canopy-h), rgba(255, 210, 166, 0.2) 0%, rgba(255, 138, 36, 0.06) 40%, transparent 74%),
+    radial-gradient(ellipse 14% 48% at 82% var(--sh-canopy-h), rgba(255, 198, 142, 0.19) 0%, rgba(255, 138, 36, 0.06) 38%, transparent 74%),
+    linear-gradient(
+      to bottom,
+      rgba(255, 138, 36, 0.08) 0%,
+      rgba(255, 138, 36, 0.03) 14%,
+      transparent 38%
+    );
+}
+
+/* Smooth elliptical contrast falloff behind central identity — keeps slats continuous */
+.shutter-slat-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 52% 44% at 50% 45%,
+    rgba(14, 16, 19, 0.9) 0%,
+    rgba(16, 18, 20, 0.72) 48%,
+    rgba(16, 18, 20, 0.18) 80%,
+    transparent 100%
+  );
+}
+
+/* Mounted brand identity directly on the steel shutter */
 .shutter-branding {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: calc(var(--sh-canopy-h) + 18px) calc(var(--sh-pillar-w) + 20px) clamp(150px, 21vh, 200px);
   pointer-events: none;
-  transform: translateY(-4%);
 }
 
-.shutter-lockup-plate {
+.shutter-identity {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 16px;
-  padding: clamp(26px, 3.6vw, 40px) clamp(32px, 5vw, 60px);
-  background: rgba(23, 26, 29, 0.94);
-  border: 1px solid rgba(191, 197, 201, 0.36);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+  max-width: 760px;
+  width: 100%;
+  padding: clamp(24px, 3vh, 36px) clamp(20px, 3.6vw, 44px);
+}
+
+/* Subtle architectural chamfer corner registration ticks */
+.shutter-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(174, 180, 186, 0.34);
+  border-style: solid;
+  border-width: 0;
+}
+
+.shutter-corner--tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.shutter-corner--tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.shutter-corner--bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.shutter-corner--br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Machined steel bezel ring framing the official VMK circular emblem */
+.shutter-emblem-ring {
+  position: relative;
+  padding: 7px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(174, 180, 186, 0.28), rgba(16, 18, 20, 0.9) 55%, rgba(255, 138, 36, 0.22));
+  border: 1px solid rgba(174, 180, 186, 0.3);
+  margin-bottom: clamp(16px, 2.2vh, 22px);
+}
+
+.shutter-emblem-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 138, 36, 0.16);
+  pointer-events: none;
 }
 
 .shutter-lockup-copy {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: clamp(9px, 1.3vh, 13px);
 }
 
 .shutter-lockup-name {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.5vw, 34px);
+  font-size: clamp(28px, 3.6vw, 50px);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: 0.14em;
-  color: var(--paper);
+  line-height: 1.04;
+  letter-spacing: 0.15em;
+  text-indent: 0.15em;
+  color: var(--sh-offwhite);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
 }
 
 .shutter-lockup-rule {
   display: block;
-  width: 52px;
+  width: clamp(96px, 14vw, 172px);
   height: 1.5px;
-  background: var(--orange);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(174, 180, 186, 0.45) 18%,
+    var(--sh-amber) 50%,
+    rgba(174, 180, 186, 0.45) 82%,
+    transparent 100%
+  );
 }
 
 .shutter-lockup-sub {
   font-family: var(--font-body);
-  font-size: clamp(10.5px, 0.95vw, 12.5px);
+  font-size: clamp(11px, 0.95vw, 13.5px);
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.24em;
+  line-height: 1.35;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
   text-transform: uppercase;
-  color: var(--silver);
+  color: var(--sh-silver);
 }
 
-/* Heavy extruded bottom locking rail */
+/* Core services strip with consistent Lucide iconography */
+.shutter-services {
+  list-style: none;
+  margin: clamp(18px, 2.6vh, 26px) 0 0;
+  padding: clamp(12px, 1.6vh, 15px) 0 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid rgba(174, 180, 186, 0.18);
+  row-gap: 10px;
+}
+
+.shutter-service-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 clamp(11px, 1.4vw, 18px);
+  font-family: var(--font-body);
+  font-size: clamp(11.5px, 0.88vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 237, 0.84);
+  position: relative;
+  white-space: nowrap;
+}
+
+.shutter-service-item + .shutter-service-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 12px;
+  background: rgba(174, 180, 186, 0.26);
+}
+
+.shutter-service-item svg {
+  color: var(--sh-amber);
+  flex-shrink: 0;
+}
+
+/* Heavy extruded gunmetal & brushed-steel bottom locking rail */
 .shutter-bottom-bar {
   position: relative;
-  height: clamp(34px, 4.6vh, 46px);
+  height: clamp(36px, 5vh, 50px);
   flex-shrink: 0;
   background: linear-gradient(
     to bottom,
-    #8c9298 0%,
-    #4c5258 22%,
-    #25292d 62%,
-    #4e545a 82%,
-    #1c2024 100%
+    #636b73 0%,
+    #3d4349 12%,
+    #21262b 42%,
+    #14171a 72%,
+    #343a40 86%,
+    #0e1012 100%
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  border-top: 1px solid rgba(244, 242, 237, 0.22);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline: clamp(28px, 8vw, 140px);
+  padding-inline: calc(var(--sh-pillar-w) + clamp(14px, 3vw, 44px));
+}
+
+.shutter-rail-hardware {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.shutter-rail-rivet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #aeb4ba, #2a2f34 75%);
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  flex-shrink: 0;
 }
 
 .shutter-handle {
-  width: clamp(46px, 7vw, 94px);
-  height: 10px;
+  width: clamp(50px, 7.5vw, 108px);
+  height: 11px;
   border-radius: 1px;
-  border: 1px solid rgba(191, 197, 201, 0.48);
-  background: #1a1e22;
+  border: 1px solid rgba(174, 180, 186, 0.36);
+  background: linear-gradient(to bottom, #0b0d0f, #1c2024);
 }
 
-.shutter-lock-plate {
-  width: 24px;
+.shutter-lock-housing {
+  width: 22px;
   height: 14px;
   border-radius: 1px;
-  background: #33393f;
-  border: 1px solid rgba(0, 0, 0, 0.65);
+  background: linear-gradient(to bottom, #434950, #1f2328);
+  border: 1px solid rgba(0, 0, 0, 0.78);
+  border-top-color: rgba(174, 180, 186, 0.28);
 }
 
-.shutter-center-latch {
-  width: 34px;
-  height: 10px;
-  background: #61686f;
-  border-top: 1px solid rgba(255, 255, 255, 0.32);
+.shutter-center-lock {
+  width: 38px;
+  height: 16px;
+  border-radius: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to bottom, #6e757c, #343a40 60%, #1d2125);
+  border: 1px solid rgba(0, 0, 0, 0.75);
 }
 
-/* Architectural C-channel side guide rails */
-.shutter-rail {
+.shutter-center-lock i {
+  display: block;
+  width: 2px;
+  height: 7px;
+  background: #0b0c0e;
+  border-radius: 1px;
+}
+
+.shutter-floor-seal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #070809;
+}
+
+/* Structural left & right architectural storefront pillars */
+.shutter-pillar {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: clamp(14px, 1.9vw, 26px);
+  width: var(--sh-pillar-w);
   z-index: 2;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.shutter-rail--left {
+.shutter-pillar--left {
   left: 0;
-  background: linear-gradient(90deg, #1b1f23, #6d747b 42%, #393f45 78%, #15181b);
-  border-right: 1px solid rgba(0, 0, 0, 0.62);
+  background: linear-gradient(
+    90deg,
+    #0b0d0f 0%,
+    #1c2024 34%,
+    #282d33 68%,
+    #15181b 88%,
+    #090a0c 100%
+  );
+  border-right: 1px solid rgba(0, 0, 0, 0.9);
 }
 
-.shutter-rail--right {
+.shutter-pillar--right {
   right: 0;
-  background: linear-gradient(270deg, #1b1f23, #6d747b 42%, #393f45 78%, #15181b);
-  border-left: 1px solid rgba(0, 0, 0, 0.62);
+  background: linear-gradient(
+    270deg,
+    #0b0d0f 0%,
+    #1c2024 34%,
+    #282d33 68%,
+    #15181b 88%,
+    #090a0c 100%
+  );
+  border-left: 1px solid rgba(0, 0, 0, 0.9);
 }
 
-/* Clean bent sheet-metal overhead rolling housing */
+/* Architectural vertical panel reveal groove inside each pillar */
+.shutter-pillar-groove {
+  position: absolute;
+  top: var(--sh-canopy-h);
+  bottom: 34px;
+  width: 1px;
+  background: rgba(174, 180, 186, 0.14);
+}
+
+.shutter-pillar--left .shutter-pillar-groove { right: 14px; }
+.shutter-pillar--right .shutter-pillar-groove { left: 14px; }
+
+/* Inner dark C-channel where slats enter the pillar */
+.shutter-pillar-channel {
+  position: absolute;
+  top: var(--sh-canopy-h);
+  bottom: 0;
+  width: 7px;
+  background: linear-gradient(90deg, #070809, #1f2429, #070809);
+}
+
+.shutter-pillar--left .shutter-pillar-channel { right: 0; }
+.shutter-pillar--right .shutter-pillar-channel { left: 0; }
+
+/* Subtle recessed warm amber architectural edge-light strip */
+.shutter-pillar-sconce {
+  position: absolute;
+  top: calc(var(--sh-canopy-h) + 28px);
+  bottom: 24%;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 138, 36, 0.72) 18%,
+    rgba(255, 138, 36, 0.34) 55%,
+    transparent 100%
+  );
+}
+
+.shutter-pillar--left .shutter-pillar-sconce { right: 8px; }
+.shutter-pillar--right .shutter-pillar-sconce { left: 8px; }
+
+/* Grounded architectural pillar base plinth */
+.shutter-pillar-plinth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(22px, 3.6vh, 36px);
+  background: linear-gradient(to bottom, #272c32, #121518);
+  border-top: 1px solid rgba(174, 180, 186, 0.18);
+}
+
+/* Overhead architectural canopy fascia & recessed downlights */
 .shutter-housing {
   position: absolute;
   top: 0;
@@ -800,74 +1055,161 @@ html.shutter-locked body {
 }
 
 .shutter-housing-face {
-  height: clamp(38px, 5.2vh, 54px);
+  position: relative;
+  height: var(--sh-canopy-h);
   background: linear-gradient(
     to bottom,
-    #585f66 0%,
-    #787f86 16%,
-    #3f454b 54%,
-    #23272b 100%
+    #282e34 0%,
+    #1c2024 38%,
+    #14171a 82%,
+    #0e1012 100%
   );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(174, 180, 186, 0.16);
+}
+
+.shutter-housing-seam {
+  position: absolute;
+  left: var(--sh-pillar-w);
+  right: var(--sh-pillar-w);
+  bottom: 14px;
+  height: 1px;
+  background: rgba(174, 180, 186, 0.14);
+}
+
+.shutter-housing-accent {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(46%, 560px);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 138, 36, 0.65) 50%,
+    transparent 100%
+  );
+}
+
+.shutter-housing-soffit {
+  position: relative;
+  height: 10px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding-inline: 10%;
+  background: #0d0f12;
+  border-top: 1px solid rgba(174, 180, 186, 0.16);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+}
+
+.shutter-downlight {
+  width: clamp(18px, 2.2vw, 34px);
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 138, 36, 0.2),
+    #ffd7ad 50%,
+    rgba(255, 138, 36, 0.2)
+  );
 }
 
 .shutter-housing-lip {
-  height: 6px;
-  background: linear-gradient(to bottom, #0f1215, rgba(15, 18, 21, 0.15));
+  height: 10px;
+  background: linear-gradient(to bottom, rgba(6, 7, 9, 0.85), transparent);
 }
 
-/* Opening prompt & accessible Enter Shop trigger */
+/* Entrance CTA & animated scroll cue */
 .shutter-hud {
   position: absolute;
   left: 50%;
-  bottom: clamp(54px, 8.5vh, 88px);
+  bottom: clamp(54px, 8vh, 88px);
   transform: translateX(-50%);
   z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-}
-
-.shutter-cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--white);
-  background: rgba(23, 26, 29, 0.9);
-  padding: 8px 16px;
-  border: 1px solid rgba(191, 197, 201, 0.3);
-  white-space: nowrap;
-}
-
-.shutter-cue svg {
-  color: var(--orange);
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - var(--sh-pillar-w) * 2 - 24px);
 }
 
 .shutter-enter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
-  min-height: 36px;
-  font-family: var(--font-body);
-  font-size: 12px;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 28px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--white);
-  background: #171a1d;
-  border: 1px solid rgba(191, 197, 201, 0.42);
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sh-offwhite);
+  background: linear-gradient(to bottom, #24292f, #14171a);
+  border: 1px solid rgba(174, 180, 186, 0.44);
+  border-bottom: 2px solid var(--sh-amber);
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+}
+
+.shutter-enter-btn svg {
+  color: var(--sh-amber);
+  transition: transform 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 
 .shutter-enter-btn:hover {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #121416;
+  background: var(--sh-amber);
+  border-color: var(--sh-amber);
+  color: var(--sh-graphite);
+  transform: translate3d(0, -1px, 0);
+}
+
+.shutter-enter-btn:hover svg {
+  color: var(--sh-graphite);
+  transform: translate3d(2px, -2px, 0);
+}
+
+.shutter-enter-btn:focus-visible {
+  outline: 2px solid var(--sh-amber);
+  outline-offset: 3px;
+}
+
+.shutter-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 237, 0.82);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.shutter-cue svg {
+  color: var(--sh-amber);
+  animation: shutterCueFloat 1.85s ease-in-out infinite;
+}
+
+.shutter-overlay.is-opening .shutter-cue svg {
+  animation: none;
+}
+
+@keyframes shutterCueFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.72; }
+  50% { transform: translate3d(0, 4px, 0); opacity: 1; }
 }
 
 /* ---------- Lightweight Scroll Reveal Transitions (Zero Framer Motion) ---------- */
@@ -2975,33 +3317,107 @@ dialog::backdrop {
   .brand-lockup-desc {
     display: none;
   }
-  .brand-logo-img--shutter {
-    width: 102px;
-    height: 102px;
+  .shutter-overlay {
+    --sh-pillar-w: 14px;
+    --sh-canopy-h: 42px;
   }
-  .shutter-lockup-plate {
-    padding: 22px 26px;
-    gap: 12px;
+  .shutter-pillar-groove,
+  .shutter-pillar-sconce,
+  .shutter-lock-housing,
+  .shutter-rail-rivet {
+    display: none;
+  }
+  .shutter-pillar-channel {
+    width: 4px;
+  }
+  .shutter-housing-soffit {
+    grid-template-columns: repeat(3, 1fr);
+    padding-inline: 14%;
+  }
+  .shutter-downlight:nth-child(4),
+  .shutter-downlight:nth-child(5) {
+    display: none;
+  }
+  .shutter-light-wash {
+    background:
+      radial-gradient(ellipse 26% 42% at 22% var(--sh-canopy-h), rgba(255, 198, 142, 0.16) 0%, transparent 72%),
+      radial-gradient(ellipse 30% 48% at 50% var(--sh-canopy-h), rgba(255, 218, 182, 0.22) 0%, transparent 74%),
+      radial-gradient(ellipse 26% 42% at 78% var(--sh-canopy-h), rgba(255, 198, 142, 0.16) 0%, transparent 72%),
+      linear-gradient(to bottom, rgba(255, 138, 36, 0.08) 0%, transparent 32%);
+  }
+  .shutter-branding {
+    padding: calc(var(--sh-canopy-h) + 12px) 22px 158px;
+  }
+  .shutter-identity {
+    padding: 20px 14px;
+  }
+  .brand-logo-img--shutter {
+    width: 104px;
+    height: 104px;
+  }
+  .shutter-emblem-ring {
+    padding: 5px;
+    margin-bottom: 14px;
+  }
+  .shutter-lockup-name {
+    font-size: clamp(23px, 6.4vw, 31px);
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+  }
+  .shutter-lockup-sub {
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+  }
+  .shutter-services {
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 12px;
+    row-gap: 8px;
+    column-gap: 4px;
+  }
+  .shutter-service-item {
+    font-size: 10.5px;
+    padding: 0 9px;
+    gap: 5px;
+    letter-spacing: 0.06em;
+  }
+  .shutter-service-item svg {
+    width: 13px;
+    height: 13px;
+  }
+  .shutter-service-item + .shutter-service-item::before {
+    height: 10px;
+  }
+  .shutter-service-item:nth-child(4)::before {
+    display: none;
   }
   .shutter-surface {
     background-image:
       linear-gradient(
-        102deg,
-        rgba(22, 26, 30, 0.24) 0%,
-        rgba(255, 255, 255, 0.09) 50%,
-        rgba(22, 26, 30, 0.28) 100%
+        to bottom,
+        rgba(12, 14, 16, 0.42) 0%,
+        rgba(16, 18, 20, 0.1) 24%,
+        rgba(10, 12, 14, 0.62) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(8, 10, 12, 0.56) 0%,
+        rgba(174, 180, 186, 0.06) 50%,
+        rgba(8, 10, 12, 0.56) 100%
       ),
       repeating-linear-gradient(
         to bottom,
-        #25292d 0px,
-        #4a5056 2px,
-        #8b9298 6px,
-        #b9bfc4 11px,
-        #aeb4b9 17px,
-        #878e94 24px,
-        #596066 29px,
-        #2e3338 31px,
-        #1b1f23 32px
+        #0a0c0e 0px,
+        #14171a 1px,
+        #2a3036 3px,
+        #424950 6px,
+        #596169 10px,
+        #4b5259 14px,
+        #343a40 19px,
+        #23282d 25px,
+        #14171a 28px,
+        #0a0c0e 30px
       );
   }
   .nav-cta-long {
@@ -3075,14 +3491,26 @@ dialog::backdrop {
     display: none;
   }
   .shutter-hud {
-    bottom: 54px;
+    bottom: 50px;
     gap: 10px;
   }
+  .shutter-enter-btn {
+    min-height: 44px;
+    padding: 0 24px;
+    font-size: 12px;
+  }
+  .shutter-cue {
+    font-size: 10px;
+  }
   .shutter-bottom-bar {
-    padding-inline: 28px;
+    height: 36px;
+    padding-inline: 18px;
+  }
+  .shutter-rail-hardware {
+    padding-inline: 0;
   }
   .shutter-handle {
-    width: 44px;
+    width: 48px;
     height: 9px;
   }
   .trust-strip {
@@ -3198,9 +3626,49 @@ dialog::backdrop {
     font-size: 8px;
     letter-spacing: 0.12em;
   }
+  .shutter-overlay {
+    --sh-pillar-w: 10px;
+    --sh-canopy-h: 34px;
+  }
+  .shutter-branding {
+    padding: calc(var(--sh-canopy-h) + 8px) 16px 142px;
+  }
+  .shutter-identity {
+    padding: 14px 8px;
+  }
   .brand-logo-img--shutter {
-    width: 88px;
-    height: 88px;
+    width: 84px;
+    height: 84px;
+  }
+  .shutter-lockup-name {
+    font-size: 21px;
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
+  }
+  .shutter-lockup-sub {
+    font-size: 9.5px;
+    letter-spacing: 0.17em;
+    text-indent: 0.17em;
+  }
+  .shutter-services {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .shutter-service-item {
+    font-size: 9.5px;
+    padding: 0 7px;
+  }
+  .shutter-service-item:nth-child(4)::before {
+    display: none;
+  }
+  .shutter-hud {
+    bottom: 44px;
+    gap: 7px;
+  }
+  .shutter-enter-btn {
+    min-height: 44px;
+    padding: 0 22px;
+    font-size: 11px;
   }
   .nav-cta {
     padding: 7px 9px;
@@ -3215,6 +3683,70 @@ dialog::backdrop {
   }
   .tools {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) and (min-width: 500px) {
+  .shutter-service-item:nth-child(4)::before {
+    display: block;
+  }
+}
+
+/* Short desktop/laptop height safeguard so shutter never clips vertically */
+@media (max-height: 700px) and (min-width: 681px) {
+  .shutter-overlay {
+    --sh-canopy-h: 48px;
+  }
+  .shutter-branding {
+    padding-top: calc(var(--sh-canopy-h) + 10px);
+    padding-bottom: 138px;
+  }
+  .shutter-identity {
+    padding-block: 16px;
+  }
+  .brand-logo-img--shutter {
+    width: 112px;
+    height: 112px;
+  }
+  .shutter-emblem-ring {
+    margin-bottom: 12px;
+  }
+  .shutter-lockup-name {
+    font-size: clamp(26px, 3vw, 38px);
+  }
+  .shutter-services {
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+  .shutter-hud {
+    bottom: 46px;
+    gap: 8px;
+  }
+}
+
+/* Short mobile height safeguard (e.g. 320x568 / 360x640) */
+@media (max-height: 640px) and (max-width: 680px) {
+  .shutter-branding {
+    padding-bottom: 134px;
+  }
+  .shutter-identity {
+    padding-block: 10px;
+  }
+  .brand-logo-img--shutter {
+    width: 78px;
+    height: 78px;
+  }
+  .shutter-emblem-ring {
+    margin-bottom: 10px;
+  }
+  .shutter-services {
+    margin-top: 10px;
+    padding-top: 8px;
+    row-gap: 6px;
+  }
+  .shutter-hud {
+    bottom: 42px;
+    gap: 6px;
   }
 }
 
