@@ -1,26 +1,53 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import { MotionConfig } from "framer-motion";
-import "@fontsource/sora/400.css";
-import "@fontsource/sora/500.css";
-import "@fontsource/sora/600.css";
-import "@fontsource/sora/700.css";
-import "@fontsource/dm-sans/400.css";
-import "@fontsource/dm-sans/500.css";
-import "@fontsource/dm-sans/600.css";
-import "@fontsource/dm-sans/700.css";
+import "@fontsource/sora/latin-500.css";
+import "@fontsource/sora/latin-600.css";
+import "@fontsource/sora/latin-700.css";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-700.css";
 import { Header, Footer, Action, PageHeading } from "./components/UI";
 import Home from "./components/Home";
 import { Catalogue, Gallery } from "./components/Collection";
 import { Workshop, Contact, ContactPanel } from "./components/Information";
-import { Quotation } from "./components/Quotation";
 import { business } from "./data/site";
+import {
+  initAnalytics,
+  trackEvent,
+  trackPageView,
+  trackPhoneClick,
+  trackWhatsAppClick,
+} from "./services/analytics";
 import "./styles.css";
+
+const Quotation = lazy(() =>
+  import("./components/Quotation").then((m) => ({ default: m.Quotation })),
+);
 
 const path = location.pathname.replace(/\/+$/, "") || "/";
 for (const [name, value] of Object.entries(business.colours)) {
   document.documentElement.style.setProperty("--" + name, value);
 }
+
+// Initialize privacy-safe GA4 (no-op when VITE_GA_MEASUREMENT_ID is unset)
+initAnalytics();
+trackPageView(path);
+if (path === "/catalogue") trackEvent("fabrication_catalogue_view");
+if (path === "/products") trackEvent("accessories_catalogue_view");
+
+// Single delegated listener for WhatsApp & phone click handoff tracking (no PII)
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.("a[href]");
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  if (href.startsWith("tel:")) {
+    const clean = href.replace(/\D/g, "");
+    const primary = business.primaryPhone.replace(/\D/g, "");
+    trackPhoneClick(clean === primary ? "primary" : "alternate");
+  } else if (href.startsWith("https://wa.me/")) {
+    trackWhatsAppClick(path === "/" ? "home" : path.slice(1));
+  }
+});
 
 const isHome = path === "/";
 
@@ -54,12 +81,20 @@ const routes = {
   "/quotation": <Quotation />,
 };
 
+function RouteFallback() {
+  return (
+    <div className="route-fallback dark" aria-live="polite">
+      <div className="wrap">Loading…</div>
+    </div>
+  );
+}
+
 function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <div id="top">
-        {!isHome && <Header path={path} />}
-        <main id="main">
+    <div id="top">
+      {!isHome && <Header path={path} />}
+      <main id="main">
+        <Suspense fallback={<RouteFallback />}>
           {routes[path] || (
             <>
               <PageHeading eyebrow="Page unavailable" title="Page not found.">
@@ -76,10 +111,10 @@ function App() {
               </div>
             </>
           )}
-        </main>
-        <Footer />
-      </div>
-    </MotionConfig>
+        </Suspense>
+      </main>
+      <Footer />
+    </div>
   );
 }
 

@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -22,9 +21,7 @@ import { business, locality, wa } from "../data/site";
 import { work } from "../data/products";
 import studio from "../data/studio.json";
 
-const heroEase = [0.22, 1, 0.36, 1];
-
-function Hero({ revealReady, onExplore }) {
+function Hero({ onExplore }) {
   return (
     <section
       id="homepage-hero"
@@ -36,6 +33,9 @@ function Hero({ revealReady, onExplore }) {
           photo={studio["hero-architectural"]}
           large
           priority
+          fetchPriority="high"
+          srcSetOverride="/images/studio/hero-architectural-800.webp 800w, /images/studio/hero-architectural.webp 1344w"
+          sizesOverride="100vw"
           className="hero-bg-img"
         />
         <div className="hero-scrim" />
@@ -44,86 +44,38 @@ function Hero({ revealReady, onExplore }) {
       <div className="wrap hero-inner">
         <div className="hero-copy">
           <h1 tabIndex="-1">
-            <motion.span
-              className="hero-line"
-              initial={false}
-              animate={
-                revealReady
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 0.15, y: 20 }
-              }
-              transition={{ duration: 0.65, ease: heroEase }}
-            >
-              CRAFTED IN STEEL.
-            </motion.span>
-            <motion.span
-              className="hero-line hero-line--accent"
-              initial={false}
-              animate={
-                revealReady
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 0.1, y: 24 }
-              }
-              transition={{ duration: 0.7, delay: 0.08, ease: heroEase }}
-            >
-              BUILT AROUND
-            </motion.span>
-            <motion.span
-              className="hero-line hero-line--silver"
-              initial={false}
-              animate={
-                revealReady
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 0.1, y: 24 }
-              }
-              transition={{ duration: 0.72, delay: 0.16, ease: heroEase }}
-            >
-              YOUR VISION.
-            </motion.span>
+            <span className="hero-line">
+              CRAFTED IN <span className="hero-em">STEEL.</span>
+            </span>
+            <span className="hero-line">BUILT AROUND</span>
+            <span className="hero-line hero-line--silver">YOUR VISION.</span>
           </h1>
 
-          <motion.p
-            className="hero-sub"
-            initial={false}
-            animate={
-              revealReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }
-            }
-            transition={{ duration: 0.65, delay: 0.22, ease: heroEase }}
-          >
-            From custom stainless-steel gates and architectural railings to
-            precision-fabricated doors, grills and quality steel accessories,
-            VMK brings craftsmanship and fabrication together.
-          </motion.p>
+          <p className="hero-sub">
+            Custom stainless-steel fabrication, architectural railings, gates,
+            doors, grills and quality steel accessories, crafted around your
+            requirements.
+          </p>
 
-          <motion.div
-            className="actions hero-actions"
-            initial={false}
-            animate={
-              revealReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }
-            }
-            transition={{ duration: 0.65, delay: 0.3, ease: heroEase }}
-          >
+          <div className="actions hero-actions">
             <Action href="/catalogue" className="hero-cta-primary">
               EXPLORE OUR FABRICATION
             </Action>
             <Action href="/products" secondary className="hero-cta-secondary">
               EXPLORE ACCESSORIES
             </Action>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.button
+        <button
           type="button"
           onClick={onExplore}
           className="hero-scroll-indicator"
           aria-label="Scroll to explore divisions"
-          initial={false}
-          animate={revealReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.6, delay: 0.38, ease: heroEase }}
         >
           <span>SCROLL</span>
           <ArrowDown size={14} aria-hidden="true" />
-        </motion.button>
+        </button>
       </div>
     </section>
   );
@@ -421,31 +373,29 @@ function AccessoriesShowcase() {
 }
 
 export default function Home() {
-  const [shutterOpen, setShutterOpen] = useState(false);
-  const [revealReady, setRevealReady] = useState(false);
+  const [shutterDone, setShutterDone] = useState(false);
   const [showFloatingNav, setShowFloatingNav] = useState(false);
 
-  const handleStateChange = useCallback((isOpen, _progress, ready) => {
-    setShutterOpen(isOpen);
-    setRevealReady(Boolean(ready || isOpen));
+  const handleShutterComplete = useCallback(() => {
+    setShutterDone(true);
   }, []);
 
   useEffect(() => {
+    if (!shutterDone) {
+      setShowFloatingNav(false);
+      return;
+    }
+    const intro = document.getElementById("business-intro");
+    if (!intro) return;
     const onScroll = () => {
-      const hero = document.getElementById("homepage-hero");
-      const intro = document.getElementById("business-intro");
-      if (!intro) return;
-      const pastHero = intro.getBoundingClientRect().top <= 120;
-      setShowFloatingNav(shutterOpen && pastHero && !!hero);
+      setShowFloatingNav(intro.getBoundingClientRect().top <= 120);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
     };
-  }, [shutterOpen]);
+  }, [shutterDone]);
 
   const scrollToIntro = () => {
     document
@@ -455,14 +405,13 @@ export default function Home() {
 
   return (
     <>
+      <RollingShutter onComplete={handleShutterComplete} />
       <Header path="/" floating visible={showFloatingNav} />
 
-      <RollingShutter onStateChange={handleStateChange}>
-        <div className="hero-shell">
-          <Header path="/" overHero />
-          <Hero revealReady={revealReady} onExplore={scrollToIntro} />
-        </div>
-      </RollingShutter>
+      <div className="hero-shell">
+        <Header path="/" overHero />
+        <Hero onExplore={scrollToIntro} />
+      </div>
 
       <BusinessIntro />
       <FabricationServices />

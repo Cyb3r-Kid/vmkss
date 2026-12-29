@@ -1,440 +1,486 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
-  ArrowRight,
-  ArrowLeft,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
   MessageCircle,
-  ClipboardList,
   Phone,
-  Upload,
+  Send,
 } from "lucide-react";
-import { PageHeading, Kicker, Photo } from "./UI";
-import { business, telephone, wa } from "../data/site";
+import { BrandLogo, Photo } from "./UI";
+import { business, locality, telephone, wa } from "../data/site";
 import { published } from "../data/products";
 import { categories } from "../data/categories";
+import studio from "../data/studio.json";
+import {
+  buildEnquiryWhatsAppMessage,
+  submitEnquiry,
+} from "../services/enquiry";
+import { trackEvent } from "../services/analytics";
 
-const types = {
-  fabrication: "Custom fabrication",
-  accessory: "SS products & accessories",
-  general: "General enquiry",
+const ENQUIRY_TYPES = {
+  fabrication: "Custom Fabrication",
+  accessory: "SS Products & Accessories",
+  general: "General Enquiry",
 };
 
-const initial = published.find(
-  (p) => p.id === new URLSearchParams(location.search).get("item"),
-);
-
-const initialForm = {
-  name: "",
-  mobile: "",
-  city: "",
-  type: initial?.type || "fabrication",
-  category: initial?.category || "",
-  item: initial?.id || "",
-  description: "",
-  quantity: "",
-  measurements: "",
-  material: "",
-  installation: "",
-  design: "",
-  extra: "",
-  preferred: "WhatsApp",
-  reference: "",
+const QUICK_SUGGESTIONS = {
+  fabrication: categories.fabrication,
+  accessory: categories.accessory,
+  general: [
+    "Workshop consultation",
+    "Site visit enquiry",
+    "Bulk order enquiry",
+    "General question",
+  ],
 };
 
 export function Quotation() {
-  const [form, setForm] = useState(initialForm);
-  const [review, setReview] = useState(false);
-  const [opened, setOpened] = useState(false);
-  const heading = useRef(null);
-  const editForm = useRef(null);
+  const preselected = useMemo(() => {
+    const id = new URLSearchParams(location.search).get("item");
+    return published.find((p) => p.id === id) || null;
+  }, []);
 
-  const selected = published.find((p) => p.id === form.item);
-  const fab = form.type === "fabrication";
-  const general = form.type === "general";
+  const [form, setForm] = useState({
+    name: "",
+    mobile: "",
+    enquiryType: preselected?.type || "fabrication",
+    requirement: preselected?.name || "",
+    description: "",
+    size: "",
+    quantity: "",
+    honeypot: "",
+  });
 
-  const change = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+  const statusRef = useRef(null);
+  const startedRef = useRef(false);
 
-  const updateType = (type) =>
-    setForm((f) => ({
-      ...initialForm,
-      type,
-      name: f.name,
-      mobile: f.mobile,
-      city: f.city,
-      preferred: f.preferred,
-      item: "",
-      category: "",
-    }));
+  const isFab = form.enquiryType === "fabrication";
+  const isAcc = form.enquiryType === "accessory";
+  const enquiryTypeLabel = ENQUIRY_TYPES[form.enquiryType];
 
-  function textField(label, key, options = {}) {
-    const {
-      wide = false,
-      multiline = false,
-      required = false,
-      ...attrs
-    } = options;
-    const Tag = multiline ? "textarea" : "input";
-    return (
-      <label className={wide ? "full" : ""}>
-        <span>
-          {label}
-          {required ? " *" : ""}
-        </span>
-        <Tag
-          {...attrs}
-          required={required}
-          value={form[key]}
-          onChange={(e) => {
-            e.target.setCustomValidity("");
-            change(key, e.target.value);
-          }}
-        />
-      </label>
-    );
+  const whatsAppHref = wa(
+    buildEnquiryWhatsAppMessage({
+      ...form,
+      enquiryTypeLabel,
+    }),
+  );
+
+  const update = (key, value) => {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      trackEvent("quotation_start", { enquiry_type: form.enquiryType });
+    }
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+    if (result && result.status !== "sent") {
+      setResult(null);
+    }
+  };
+
+  function validate() {
+    const next = {};
+    if (!form.name.trim()) next.name = "Please enter your name.";
+    const cleanedMobile = form.mobile.replace(/[\s()-]/g, "");
+    if (!cleanedMobile) {
+      next.mobile = "Please enter your mobile number.";
+    } else if (!/^(?:\d{10}|\+[1-9]\d{7,14}|91\d{10})$/.test(cleanedMobile)) {
+      next.mobile = "Enter a valid 10-digit mobile number (or include +91).";
+    }
+    if (!form.requirement.trim()) {
+      next.requirement = "Please tell us which product or work you need.";
+    }
+    if (!form.description.trim()) {
+      next.description = "Please add a short description of your requirement.";
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
   }
 
-  const rows = [
-    ["Customer name", form.name],
-    ["Phone number", form.mobile],
-    ["Location", form.city],
-    ["Enquiry category", types[form.type]],
-    ["Work / product group", form.category],
-    ["Selected product / project", selected?.name],
-    ["Description", form.description],
-    ["Quantity", form.quantity],
-    ["Measurements / size", form.measurements],
-    ["Material / grade (optional)", form.material],
-    ["Installation location", form.installation],
-    ["Design details", form.design],
-    ["Additional requirements", form.extra],
-    ["Preferred contact", form.preferred],
-    ["Reference image (attach manually in WhatsApp)", form.reference],
-  ].filter(([, v]) => v?.trim());
-
-  const message =
-    "Hello " +
-    business.name +
-    " — " +
-    business.descriptor +
-    ",\n\nI would like to request a quotation.\n\n" +
-    rows.map(([k, v]) => k + ": " + v.trim()).join("\n") +
-    "\n\nPlease share the details and quotation. Thank you.";
-
-  function prepare(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const phone = e.currentTarget.elements.namedItem("mobile");
-    if (
-      !/^(?:\d{10}|\+[1-9]\d{7,14}|91\d{10})$/.test(
-        form.mobile.replace(/[\s()-]/g, ""),
-      )
-    ) {
-      phone.setCustomValidity(
-        "Enter a valid 10-digit mobile number or include an international calling code.",
-      );
-      phone.reportValidity();
-      return;
+    if (submitting || result?.status === "sent") return;
+    if (!validate()) return;
+
+    setSubmitting(true);
+    setResult(null);
+
+    const outcome = await submitEnquiry({
+      ...form,
+      enquiryTypeLabel,
+    });
+
+    setSubmitting(false);
+    setResult(outcome);
+    if (outcome.status === "sent") {
+      trackEvent("quotation_submit_success", { enquiry_type: form.enquiryType });
     }
-    for (const input of e.currentTarget.querySelectorAll("[required]")) {
-      if (!input.value.trim()) {
-        input.setCustomValidity("Please complete this field.");
-        input.reportValidity();
-        return;
-      }
-    }
-    setReview(true);
-    setOpened(false);
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => statusRef.current?.focus());
+  }
+
+  function resetForm() {
+    setForm({
+      name: "",
+      mobile: "",
+      enquiryType: "fabrication",
+      requirement: "",
+      description: "",
+      size: "",
+      quantity: "",
+      honeypot: "",
+    });
+    setErrors({});
+    setResult(null);
   }
 
   return (
-    <>
-      <PageHeading
-        eyebrow="Quotation & Enquiries"
-        title="Request a quotation."
-      >
-        Tell us what you need — custom fabrication or stainless-steel
-        accessories. Review your enquiry summary and send it straight to{" "}
-        {business.name} on WhatsApp.
-      </PageHeading>
-      <section className="paper section quote-section">
-        <div className="wrap quotation-layout">
-          <aside className="quote-aside">
-            <Kicker>Enquiry Summary</Kicker>
-            <h2>{types[form.type]}</h2>
-            {selected && (
-              <div className="quote-selected">
-                <Photo photo={selected.images[0]} />
-                <strong>{selected.name}</strong>
-                <span className="mono">{selected.category}</span>
+    <section className="quote-page dark">
+      <div className="wrap quote-split">
+        {/* Left column — visual, brand identity & direct contact */}
+        <aside className="quote-info">
+          <div className="quote-visual">
+            <Photo
+              photo={preselected?.images[0] || studio["cat-custom-fabrication"]}
+              large
+              priority
+            />
+            <div className="quote-visual-shade" aria-hidden="true" />
+          </div>
+
+          <div className="quote-info-body">
+            <div className="quote-brand-row">
+              <BrandLogo size="footer" asLink={false} />
+              <div>
+                <strong>{business.name}</strong>
+                <span>{business.descriptor}</span>
+                <small>{locality} – {business.postalCode}</small>
               </div>
-            )}
-            <p>
-              {fab
-                ? "Approximate dimensions, installation location and design preferences help our workshop prepare a clear estimate."
-                : general
-                  ? "Share your question and let us know whether you prefer a WhatsApp reply or phone call."
-                  : "Include required size, finish preference and quantity so our sales shop can check availability and current pricing."}
+            </div>
+
+            <p className="quote-info-copy">
+              Speak directly with our fabrication workshop and sales shop for
+              custom gates, railings, doors, grills, or stainless-steel
+              accessories.
             </p>
-            <div className="quote-contacts">
+
+            <div className="quote-direct-links">
               <a href={telephone(business.primaryPhone)}>
-                <Phone size={15} aria-hidden="true" />
-                <span>{business.primaryPhone} (Primary / WhatsApp)</span>
+                <Phone size={17} aria-hidden="true" />
+                <div>
+                  <small className="mono">Primary / WhatsApp</small>
+                  <strong>{business.primaryPhone}</strong>
+                </div>
               </a>
               <a href={telephone(business.alternatePhone)}>
-                <Phone size={15} aria-hidden="true" />
-                <span>{business.alternatePhone} (Alternate)</span>
+                <Phone size={17} aria-hidden="true" />
+                <div>
+                  <small className="mono">Alternate Phone</small>
+                  <strong>{business.alternatePhone}</strong>
+                </div>
+              </a>
+              <a
+                href={wa(`Hello ${business.name}, I would like a quotation.`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={17} aria-hidden="true" />
+                <div>
+                  <small className="mono">Direct Chat</small>
+                  <strong>Message on WhatsApp</strong>
+                </div>
               </a>
             </div>
-          </aside>
+          </div>
+        </aside>
 
-          <div>
-            <form
-              ref={editForm}
-              hidden={review}
-              className="quote-form"
-              onSubmit={prepare}
-            >
-              <h2>Project or product details</h2>
-              <p className="form-note">Fields marked * are required.</p>
-              <div className="field-grid">
-                <label className="full">
-                  <span>Enquiry category *</span>
-                  <select
-                    value={form.type}
-                    onChange={(e) => updateType(e.target.value)}
-                  >
-                    {Object.entries(types).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        {/* Right column — simplified premium quotation form (first on mobile) */}
+        <div className="quote-card-col">
+          <div className="quote-card-head">
+            <h1>LET&apos;S BUILD SOMETHING IN STEEL.</h1>
+            <p>
+              Tell us what you need. Our team will help you with your
+              requirements and quotation.
+            </p>
+          </div>
 
-                {!general && (
-                  <>
-                    <label>
-                      <span>Fabrication or accessory group</span>
-                      <select
-                        value={form.category}
-                        onChange={(e) =>
-                          setForm((f) => ({
-                            ...f,
-                            category: e.target.value,
-                            item: "",
-                          }))
-                        }
-                      >
-                        <option value="">Choose a category</option>
-                        {categories[form.type].map((c) => (
-                          <option key={c}>{c}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      <span>Selected product / project</span>
-                      <select
-                        value={form.item}
-                        onChange={(e) => {
-                          const p = published.find(
-                            (x) => x.id === e.target.value,
-                          );
-                          setForm((f) => ({
-                            ...f,
-                            item: p?.id || "",
-                            category: p?.category || f.category,
-                          }));
-                        }}
-                      >
-                        <option value="">No specific item selected</option>
-                        {published
-                          .filter(
-                            (p) =>
-                              p.type === form.type &&
-                              (!form.category || p.category === form.category),
-                          )
-                          .map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                  </>
-                )}
-
-                {textField("Describe your requirement", "description", {
-                  wide: true,
-                  multiline: true,
-                  required: true,
-                  rows: 3,
-                  maxLength: 1200,
-                  placeholder: fab
-                    ? "e.g. Custom sliding main gate with horizontal steel slats..."
-                    : general
-                      ? "How can we help you?"
-                      : "e.g. Brushed stainless-steel pull handles or link chain...",
-                })}
-
-                {!general && (
-                  <>
-                    {textField("Quantity", "quantity", {
-                      type: "number",
-                      min: 1,
-                      step: 1,
-                      placeholder: "e.g. 1",
-                    })}
-                    {textField(
-                      fab ? "Measurements (approximate)" : "Measurements / size",
-                      "measurements",
-                      { placeholder: "Include units, e.g. 10 ft × 6 ft" },
-                    )}
-                    {textField("Material / grade (optional)", "material", {
-                      wide: !fab,
-                      placeholder: "Leave blank if unsure",
-                    })}
-                    {fab && (
-                      <>
-                        {textField("Installation location", "installation", {
-                          placeholder: "e.g. Front entrance, 1st floor balcony",
-                        })}
-                        {textField("Design details", "design", {
-                          wide: true,
-                          placeholder:
-                            "Pattern, wood-tone inset, glass panel, polished or matte finish...",
-                        })}
-                      </>
-                    )}
-                    <label className="full">
-                      <span>
-                        <Upload
-                          size={13}
-                          style={{ verticalAlign: "middle", marginRight: 6 }}
-                          aria-hidden="true"
-                        />
-                        Reference image (optional)
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) =>
-                          change("reference", e.target.files[0]?.name || "")
-                        }
-                      />
-                      <small>
-                        Note: browsers cannot auto-attach files to WhatsApp
-                        links. Selecting a file records its name in your summary
-                        so you can attach it manually when WhatsApp opens.
-                      </small>
-                    </label>
-                  </>
-                )}
-
-                {textField("Additional requirements", "extra", {
-                  wide: true,
-                  multiline: true,
-                  rows: 2,
-                  maxLength: 1200,
-                  placeholder: "Preferred timeline, site access, delivery notes...",
-                })}
-              </div>
-
-              <h2>Your contact details</h2>
-              <div className="field-grid">
-                {textField("Customer name", "name", {
-                  required: true,
-                  autoComplete: "name",
-                })}
-                {textField("Phone number", "mobile", {
-                  required: true,
-                  type: "tel",
-                  name: "mobile",
-                  autoComplete: "tel",
-                  placeholder: "+91 ...",
-                })}
-                {textField("Location / city", "city", {
-                  required: true,
-                  autoComplete: "address-level2",
-                  placeholder: "e.g. Ulundurpet",
-                })}
-                <label>
-                  <span>Preferred contact</span>
-                  <select
-                    value={form.preferred}
-                    onChange={(e) => change("preferred", e.target.value)}
-                  >
-                    <option>WhatsApp</option>
-                    <option>Phone call</option>
-                  </select>
-                </label>
-              </div>
-
-              <button className="action primary" type="submit">
-                <span>Review enquiry summary</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </form>
-
-            {review && (
-              <div className="summary">
-                <ClipboardList size={28} aria-hidden="true" />
-                <h2 tabIndex="-1" ref={heading}>
-                  Review your enquiry
-                </h2>
-                <p>
-                  Confirm your details below, then open WhatsApp to send your
-                  pre-filled quotation request to {business.primaryPhone}.
-                </p>
-                <dl>
-                  {rows.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {form.reference && (
-                  <p className="summary-reminder">
-                    Remember to attach <strong>{form.reference}</strong>{" "}
-                    manually inside the WhatsApp chat before sending — it is not
-                    uploaded automatically.
+          <div className="quote-card paper">
+            {result?.status === "sent" ? (
+              <div className="quote-success" role="status" tabIndex="-1" ref={statusRef}>
+                <CheckCircle2 size={38} aria-hidden="true" />
+                <h2>Enquiry sent.</h2>
+                <p>{result.message}</p>
+                <div className="quote-next-box">
+                  <span className="mono">What happens next</span>
+                  <p>
+                    Our workshop reviews your details and reaches out to{" "}
+                    <strong>{form.mobile}</strong>. If you have a site photo or
+                    sketch, you can share it directly on WhatsApp below.
                   </p>
-                )}
+                </div>
                 <div className="actions">
                   <a
                     className="action primary"
-                    href={wa(message)}
+                    href={whatsAppHref}
                     target="_blank"
                     rel="noreferrer"
-                    onClick={() => setOpened(true)}
                   >
-                    <span>Send via WhatsApp</span>
-                    <MessageCircle size={17} aria-hidden="true" />
+                    <MessageCircle size={16} aria-hidden="true" />
+                    <span>Also chat on WhatsApp</span>
                   </a>
                   <button
                     type="button"
                     className="action secondary"
-                    onClick={() => {
-                      setReview(false);
-                      requestAnimationFrame(() =>
-                        editForm.current?.querySelector("select")?.focus(),
-                      );
-                    }}
+                    onClick={resetForm}
                   >
-                    <ArrowLeft size={16} aria-hidden="true" />
-                    <span>Edit enquiry</span>
+                    Send another enquiry
                   </button>
                 </div>
-                {opened && (
-                  <p className="summary-status" role="status">
-                    WhatsApp opened with your prepared message. Press Send in
-                    WhatsApp to deliver it to {business.name}.
-                  </p>
-                )}
               </div>
+            ) : (
+              <form
+                className="simple-quote-form"
+                onSubmit={handleSubmit}
+                noValidate
+              >
+                {/* Honeypot spam trap */}
+                <input
+                  type="text"
+                  name="_gotcha"
+                  value={form.honeypot}
+                  onChange={(e) => update("honeypot", e.target.value)}
+                  tabIndex="-1"
+                  autoComplete="off"
+                  className="sr-only"
+                  aria-hidden="true"
+                />
+
+                <div className="sq-row">
+                  <div className="sq-field">
+                    <label htmlFor="q-name">
+                      Customer name <span className="req">*</span>
+                    </label>
+                    <input
+                      id="q-name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Your full name"
+                      value={form.name}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? "err-name" : undefined}
+                      onChange={(e) => update("name", e.target.value)}
+                      required
+                    />
+                    {errors.name && (
+                      <span id="err-name" className="sq-error" role="alert">
+                        {errors.name}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="sq-field">
+                    <label htmlFor="q-mobile">
+                      Mobile number <span className="req">*</span>
+                    </label>
+                    <input
+                      id="q-mobile"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+91 98765 43210"
+                      value={form.mobile}
+                      aria-invalid={Boolean(errors.mobile)}
+                      aria-describedby={errors.mobile ? "err-mobile" : undefined}
+                      onChange={(e) => update("mobile", e.target.value)}
+                      required
+                    />
+                    {errors.mobile && (
+                      <span id="err-mobile" className="sq-error" role="alert">
+                        {errors.mobile}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sq-field">
+                  <label htmlFor="q-type">
+                    Enquiry type <span className="req">*</span>
+                  </label>
+                  <select
+                    id="q-type"
+                    value={form.enquiryType}
+                    onChange={(e) => update("enquiryType", e.target.value)}
+                  >
+                    {Object.entries(ENQUIRY_TYPES).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sq-field">
+                  <label htmlFor="q-req">
+                    Product or fabrication requirement{" "}
+                    <span className="req">*</span>
+                  </label>
+                  <input
+                    id="q-req"
+                    type="text"
+                    list="vmk-req-suggestions"
+                    placeholder={
+                      isFab
+                        ? "e.g. Stainless-steel main gate, balcony railing"
+                        : isAcc
+                          ? "e.g. Door pull handles, link chain, roller wheels"
+                          : "e.g. Pricing query or workshop consultation"
+                    }
+                    value={form.requirement}
+                    aria-invalid={Boolean(errors.requirement)}
+                    aria-describedby={
+                      errors.requirement ? "err-requirement" : undefined
+                    }
+                    onChange={(e) => update("requirement", e.target.value)}
+                    required
+                  />
+                  <datalist id="vmk-req-suggestions">
+                    {QUICK_SUGGESTIONS[form.enquiryType].map((opt) => (
+                      <option key={opt} value={opt} />
+                    ))}
+                  </datalist>
+                  {errors.requirement && (
+                    <span id="err-requirement" className="sq-error" role="alert">
+                      {errors.requirement}
+                    </span>
+                  )}
+                </div>
+
+                {isFab && (
+                  <div className="sq-field">
+                    <label htmlFor="q-size">
+                      Approximate size or measurement{" "}
+                      <span className="opt">(optional)</span>
+                    </label>
+                    <input
+                      id="q-size"
+                      type="text"
+                      placeholder="e.g. 10 ft × 6 ft"
+                      value={form.size}
+                      onChange={(e) => update("size", e.target.value)}
+                    />
+                  </div>
+                )}
+
+                {isAcc && (
+                  <div className="sq-field">
+                    <label htmlFor="q-qty">
+                      Quantity <span className="opt">(optional)</span>
+                    </label>
+                    <input
+                      id="q-qty"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. 4 pairs or 10 metres"
+                      value={form.quantity}
+                      onChange={(e) => update("quantity", e.target.value)}
+                    />
+                  </div>
+                )}
+
+                <div className="sq-field">
+                  <label htmlFor="q-desc">
+                    Short description <span className="req">*</span>
+                  </label>
+                  <textarea
+                    id="q-desc"
+                    rows={4}
+                    maxLength={1200}
+                    placeholder="Briefly describe your design preference, finish, or question. Reference photos can be shared directly on WhatsApp."
+                    value={form.description}
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={
+                      errors.description ? "err-description" : undefined
+                    }
+                    onChange={(e) => update("description", e.target.value)}
+                    required
+                  />
+                  {errors.description && (
+                    <span id="err-description" className="sq-error" role="alert">
+                      {errors.description}
+                    </span>
+                  )}
+                </div>
+
+                {result && (result.status === "error" || result.status === "unconfigured") && (
+                  <div
+                    className={
+                      "quote-alert " +
+                      (result.status === "error" ? "is-error" : "is-info")
+                    }
+                    role="alert"
+                    tabIndex="-1"
+                    ref={statusRef}
+                  >
+                    <AlertCircle size={19} aria-hidden="true" />
+                    <div>
+                      <strong>
+                        {result.status === "error"
+                          ? "Submission could not be completed"
+                          : "Direct WhatsApp submission available"}
+                      </strong>
+                      <p>{result.message}</p>
+                      <a
+                        className="action primary quote-fallback-wa"
+                        href={whatsAppHref}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MessageCircle size={16} aria-hidden="true" />
+                        <span>Send pre-filled enquiry on WhatsApp</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <div className="sq-actions">
+                  <button
+                    type="submit"
+                    className="action primary sq-submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 size={16} className="spin" aria-hidden="true" />
+                        <span>SENDING...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>SEND ENQUIRY</span>
+                        <Send size={15} aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    className="action secondary sq-wa-btn"
+                    href={whatsAppHref}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" />
+                    <span>Send via WhatsApp</span>
+                  </a>
+                </div>
+                <p className="sq-note">
+                  Have a reference image? You can share photos directly in our
+                  WhatsApp chat anytime.
+                </p>
+              </form>
             )}
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

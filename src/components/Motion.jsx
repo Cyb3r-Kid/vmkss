@@ -1,62 +1,67 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 
-const ease = [0.22, 1, 0.36, 1];
+function useInViewOnce(ref) {
+  const [visible, setVisible] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    );
+  });
+
+  useEffect(() => {
+    if (visible || !ref.current) return;
+    const node = ref.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -40px 0px", threshold: 0.05 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, visible]);
+
+  return visible;
+}
 
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 20,
-  as = "div",
+  as: Tag = "div",
 }) {
-  const Tag = motion[as] || motion.div;
+  const ref = useRef(null);
+  const visible = useInViewOnce(ref);
+
   return (
     <Tag
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.65, delay, ease }}
+      ref={ref}
+      className={`reveal ${visible ? "is-visible" : ""} ${className}`.trim()}
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
     >
       {children}
     </Tag>
   );
 }
 
-export function Stagger({ children, className = "", stagger = 0.06 }) {
+export function Stagger({ children, className = "" }) {
+  const ref = useRef(null);
+  const visible = useInViewOnce(ref);
+
   return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: "some" }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: { staggerChildren: stagger },
-        },
-      }}
+    <div
+      ref={ref}
+      className={`stagger ${visible ? "is-visible" : ""} ${className}`.trim()}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function StaggerItem({ children, className = "" }) {
-  return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y: 18 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.55, ease },
-        },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={`stagger-item ${className}`.trim()}>{children}</div>;
 }

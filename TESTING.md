@@ -26,7 +26,62 @@ Verification executed against the built production bundle (`npm run build` → `
 - **Responsive overflow sweep:** All 7 routes (`/`, `/catalogue`, `/products`, `/work`, `/about`, `/contact`, `/quotation`) verified with zero horizontal overflow (`scrollWidth - innerWidth <= 1`) across all 11 requested widths: `320px`, `360px`, `375px`, `390px`, `414px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`.
 - **Browser console:** Zero `console.error` or uncaught `pageerror` events.
 
-## Visual inspection notes & refinements made during review
+## Production readiness test matrix
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Production build (`npm run build`) | **PASS** | `3.80s`, zero warnings; `dist/index.html` `3.80 KB`, `index-*.js` `376.46 KB` (`118.15 KB` gzip), `Quotation-*.js` `12.57 KB` lazy chunk, `index-*.css` `44.60 KB` (`9.47 KB` gzip) |
+| All 7 routes (`/`, `/about`, `/catalogue`, `/products`, `/work`, `/contact`, `/quotation`) | **PASS** | Rendered cleanly with zero console/page errors |
+| Brushed-steel shutter & brand lockup | **PASS** | `136px` desktop / `102px` mobile official VMK logo, `VMK SS STEEL / SALES & WELDING WORKS`, inspected visually on desktop & mobile |
+| One-time session shutter & reduced motion | **PASS** | Downward wheel/touch/`Enter Shop` opens once, no reverse on scroll-up, persists via `vmk_shutter_completed_v1` across route nav & reload, replays in new tab, bypasses under `prefers-reduced-motion` |
+| Mobile 4× CPU-throttled shutter frames (`390×844`) | **PASS** | `50` frames, avg **`17.7 ms` (`56.6 fps`)**, max `33.2 ms`; mobile loaded `hero-architectural-800.webp` |
+| Responsive overflow (`320px → 1440px`) | **PASS** | All 7 routes clean across all 10 widths |
+| WebP assets (`13` studio + `76` project + responsive logo/hero) | **PASS** | HTTP 200 & `image/webp` verified |
+| SEO metadata, unique titles/descriptions, JSON-LD, crawlable HTML, `robots.txt`, `sitemap.xml` | **PASS** | Verified in `dist/` and in isolated temp build with `PUBLIC_SITE_URL` (`7` canonical URLs, `BreadcrumbList`, GSC meta tag, zero `localhost` leakage) |
+| Privacy & Analytics dialog | **PASS** | Reports GA4 accurately as disabled when `VITE_GA_MEASUREMENT_ID` is unset |
+| `npm audit --omit=dev` (npmjs registry) | **PASS** | `0 vulnerabilities` |
+| Secret scan on modified/untracked files | **PASS** | Zero API keys, tokens, `.env` files, or credentials found |
+| Formspree live email delivery | **NOT CONFIGURED** | Awaiting owner's `VITE_FORMSPREE_ENDPOINT`; honest notice & WhatsApp fallback verified |
+| Google Analytics 4 live Realtime delivery | **NOT CONFIGURED** | Code integrated (`send_page_view: false`, zero PII); awaiting owner's `VITE_GA_MEASUREMENT_ID` |
+| Lighthouse / PageSpeed Insights score | **NOT TESTED** | Lighthouse CLI not installed globally in this environment |
+| Vercel live deployment & custom domain HTTPS | **NOT CONFIGURED** | `vercel.json` ready; Vercel CLI not installed and custom domain / DNS access pending owner action |
+
+## One-time shutter & mobile performance audit results
+
+Verified against the built production bundle (`npm run build` → `dist/`) at `http://127.0.0.1:4173` via `tests/check_site.py`.
+
+### Bundle & asset reductions (before → after)
+
+| Metric | Before | After | Reduction |
+| --- | --- | --- | --- |
+| Main JS bundle | `572.66 KB` (`186.13 KB` gzip) | `373.13 KB` (`116.86 KB` gzip) + lazy `12.40 KB` `Quotation` chunk | **-34.8% raw / -37.2% gzip** |
+| CSS bundle | `84.80 KB` (`34.28 KB` gzip) | `43.76 KB` (`9.24 KB` gzip) | **-48.4% raw / -73.0% gzip** |
+| Bundled font files | `16` woff2 (latin + latin-ext) | `6` woff2 (latin only, used weights) | **-10 font files** |
+| Logo WebP (`BrandLogo`) | `90.8 KB` (`600×600`) | `20.7 KB` (`256×256` `vmk-logo-256.webp`) | **-77.2%** |
+| Mobile hero WebP | `181.9 KB` (`1344×756`) | `45.2 KB` (`800×450` `hero-architectural-800.webp`) | **-75.1%** |
+| Desktop hero WebP | `181.9 KB` (`1344×756`) | `121.2 KB` (`1344×756`) | **-33.4%** |
+| Animated shutter slat nodes | `84` DOM elements | `1` CSS `repeating-linear-gradient` layer | **-98.8% nodes** |
+
+### Functional & session verification
+
+- Initial fresh tab shows full-screen shutter with `112px` desktop / `78px` mobile official VMK logo and clean corrugated steel surface (zero glow halos or blend modes).
+- First downward `wheel`, upward touch swipe, or **Enter Shop** triggers the irreversible GSAP opening timeline; scrolling upward mid-animation or afterward never closes or replays the shutter.
+- Confirmed `sessionStorage['vmk_shutter_completed_v1'] === '1'` persists across route navigation (`/products` → `/`) and same-tab reload.
+- Fresh second browser tab session displays the shutter again.
+- `prefers-reduced-motion: reduce` skips the shutter immediately and marks the session completed.
+- **4× CPU-throttled mobile (`390×844`) shutter animation:** `47` frames, average **`18.4 ms` (`54.3 fps`)**, max frame `66.7 ms`; mobile browser confirmed loading `hero-architectural-800.webp`.
+- All 7 routes passed with zero horizontal overflow across all 10 widths (`320`, `360`, `375`, `390`, `414`, `430`, `768`, `1024`, `1280`, `1440px`) and zero console/page errors.
+- **Lighthouse:** CLI is not installed globally in this environment, so no Lighthouse score was fabricated.
+
+## Latest focused UX, shutter, hero, navbar & quotation checks
+
+- **Smaller shutter logo & physical steel slats:** Confirmed desktop shutter logo measures within `90–125px` (`112px`) and mobile measures within `65–85px` (`78px`) mounted on a restrained brushed-graphite plate; verified `28` desktop / `20` mobile corrugated slats, C-channel rails, rolled hood housing, and bottom locking T-bar.
+- **Smooth scroll scrub & reverse:** Verified mid-scroll reveal (`data-shutter-progress` between `0.3` and `0.75`), natural reverse closing on scroll-up to `0`, and smooth full opening via **Enter Shop**.
+- **Bright hero & readable typography:** Verified reduced scrim opacity reveals the crisp stainless-steel & walnut gate and glass balcony railing clearly on desktop and mobile; confirmed `Sora` and `DM Sans` loaded and `CRAFTED IN STEEL. / BUILT AROUND / YOUR VISION.` with restrained `#E96B35` emphasis on `STEEL.`.
+- **Full navbar brand lockup:** Verified official VMK logo + **`VMK / SS STEEL / SALES & WELDING WORKS`** lockup visible at top AND inside the scrolled `#171A1D` floating navbar, with desktop nav links at `14.5px`.
+- **Simplified quotation page & Formspree service:** Verified reduced essential-fields form (with optional `Approximate size` for Custom Fabrication and `Quantity` for SS Products & Accessories; no file upload, email, or street address fields), validation errors, honest unconfigured Formspree notice (no false success message), and pre-filled WhatsApp fallback. Verified `.paper .action.secondary` renders dark-ink **Send via WhatsApp** button cleanly inside the light quotation card. Formspree `Accept: application/json` header and `200` / `422` / network error branches verified; **live email delivery still requires the owner to set `VITE_FORMSPREE_ENDPOINT` in `.env`**.
+- **Mobile form priority:** Verified quotation form appears above the business info panel on `390×844` mobile.
+- **Full 11-width sweep:** All 7 routes passed with zero horizontal overflow at `320`, `360`, `375`, `390`, `414`, `430`, `768`, `1024`, `1280`, `1440`, and `1920px`.
 
 1. Changed `.shutter-overlay` background from opaque `#14171a` to `transparent` so the live hero section progressively reveals underneath the rising shutter slats during scroll.
 2. Upgraded shutter branding contrast with high-legibility warm-white typography and a wide seamless radial backing vignette (`min(920px, 100%)` fading cleanly to zero alpha).

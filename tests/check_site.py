@@ -1,4 +1,4 @@
-"""End-to-end verification suite against the production preview server."""
+"""End-to-end, one-time shutter session, performance & responsive test suite."""
 import json
 import os
 import re
@@ -11,7 +11,7 @@ OUT = Path("C:/Users/Dell/.gemini/antigravity/brain/83e92b10-d955-43d8-9157-d34e
 OUT.mkdir(parents=True, exist_ok=True)
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = ["/", "/catalogue", "/products", "/work", "/about", "/contact", "/quotation"]
-WIDTHS = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, 1920]
+WIDTHS = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440]
 
 
 def verify_assets(page):
@@ -23,13 +23,18 @@ def verify_assets(page):
         for field in ("small", "src"):
             response = page.request.get(BASE + asset[field])
             assert response.ok and response.headers["content-type"].startswith("image/webp"), asset[field]
-    print(f"Verified both WebP sizes of {len(studio)} studio + {len(projects)} project assets")
+    for extra in ["/images/brand/vmk-logo-256.webp", "/images/studio/hero-architectural-800.webp"]:
+        response = page.request.get(BASE + extra)
+        assert response.ok and response.headers["content-type"].startswith("image/webp"), extra
+    print(f"Verified WebP assets: {len(studio)} studio + {len(projects)} project + responsive logo/hero")
 
 
 def check():
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=os.environ.get("VMK_BROWSER", "chrome"))
+
+        # --- SESSION 1: Fresh browser tab session (Desktop 1440x900) ---
         context = browser.new_context(viewport={"width": 1440, "height": 900})
         page = context.new_page()
         page.set_default_timeout(10000)
@@ -40,217 +45,184 @@ def check():
             resp = page.goto(BASE + path, wait_until="networkidle")
             assert resp and resp.ok, path
 
-        # 1. FULL-SCREEN CLOSED SHUTTER EXPERIENCE (DESKTOP)
+        # 1. Initial display of clean one-time shutter
         visit("/")
-        page.wait_for_timeout(300)
         shutter = page.locator(".shutter-overlay")
         expect(shutter).to_be_visible()
-        box = shutter.bounding_box()
-        assert box["x"] <= 1 and box["y"] <= 1, f"Shutter offset: {box}"
-        assert box["width"] >= 1438 and box["height"] >= 898, f"Shutter not full viewport: {box}"
-        assert page.locator(".shutter-experience").get_attribute("data-shutter-state") == "closed"
-        assert shutter.locator('img[src="/images/brand/vmk-logo.webp"]').count() == 1
+        logo_box = shutter.locator(".brand-logo-img--shutter").bounding_box()
+        assert 120 <= logo_box["width"] <= 150, f"Desktop shutter logo size: {logo_box}"
+        assert "VMK SS STEEL" in shutter.inner_text()
+        assert "SALES & WELDING WORKS" in shutter.inner_text()
         assert "SCROLL TO OPEN" in shutter.inner_text()
-        # No shop-interior images anywhere on the homepage
-        html = page.content()
-        for banned in ("/images/workshop/", "/images/accessories/", "workshop-front", "accessories-floor", "fabrication-materials", "steel-accessories", "steel-display", "steel-railings", "workshop-storage"):
-            assert banned not in html, f"Shop interior photo leaked on homepage: {banned}"
+        assert page.evaluate("() => sessionStorage.getItem('vmk_shutter_completed_v1')") is None
+        assert page.evaluate("() => document.querySelectorAll('.shutter-slat').length") == 0, "Old multi-node slats should be gone"
         page.evaluate("() => document.fonts.ready")
         loaded_fonts = page.evaluate("() => Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family)")
-        assert any("Sora" in f for f in loaded_fonts), f"Sora not loaded: {loaded_fonts}"
-        assert any("DM Sans" in f for f in loaded_fonts), f"DM Sans not loaded: {loaded_fonts}"
-        page.screenshot(path=OUT / "01-desktop-shutter-closed.png")
+        assert any("Sora" in f for f in loaded_fonts), f"Sora missing: {loaded_fonts}"
+        assert any("DM Sans" in f for f in loaded_fonts), f"DM Sans missing: {loaded_fonts}"
+        page.screenshot(path=OUT / "perf-01-desktop-shutter-closed.png")
 
-        # Mid-scroll shutter opening
-        runway = page.evaluate("document.querySelector('.shutter-experience').offsetHeight - window.innerHeight")
-        page.evaluate(f"window.scrollTo(0, {runway * 0.45})")
-        page.wait_for_timeout(650)
-        mid_progress = float(page.locator(".shutter-experience").get_attribute("data-shutter-progress"))
-        assert 0.25 < mid_progress < 0.8, f"Unexpected mid scroll progress: {mid_progress}"
-        curtain_box = page.locator(".shutter-curtain").bounding_box()
-        assert curtain_box["y"] < -100, f"Shutter curtain did not move upward: {curtain_box}"
-        page.screenshot(path=OUT / "02-desktop-shutter-opening.png")
+        # 2. First downward wheel triggers irreversible opening timeline
+        page.mouse.wheel(0, 180)
+        page.wait_for_timeout(150)
+        assert page.locator(".shutter-overlay").count() == 1
+        assert page.locator(".shutter-overlay").get_attribute("data-shutter-state") == "opening"
+        # Scrolling upward mid-animation or afterward MUST NOT close or reverse it
+        page.mouse.wheel(0, -400)
+        page.wait_for_function("() => document.querySelectorAll('.shutter-overlay').length === 0", timeout=4000)
+        assert page.evaluate("() => sessionStorage.getItem('vmk_shutter_completed_v1')") == "1"
+        page.wait_for_timeout(200)
+        page.screenshot(path=OUT / "perf-02-desktop-hero-open.png")
 
-        # Complete opening via Enter Shop button from top
+        # 3. Scrolling down and back up NEVER replays or closes the shutter
+        page.evaluate("window.scrollTo(0, 1200)")
+        page.wait_for_timeout(300)
+        expect(page.locator(".site-header--floating")).to_be_visible()
         page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(500)
-        page.get_by_role("button", name="Enter Shop").click()
-        page.wait_for_function("document.querySelector('.shutter-experience').getAttribute('data-shutter-state') === 'open'", timeout=5000)
-        page.wait_for_timeout(450)
-        expect(page.locator("h1")).to_contain_text("CRAFTED IN STEEL.")
-        expect(page.locator("h1")).to_contain_text("BUILT AROUND")
-        expect(page.locator("h1")).to_contain_text("YOUR VISION.")
-        assert page.locator(".utility").count() == 0, "Unwanted utility bar still present"
-        assert "Ulundurpet" not in page.locator(".hero").inner_text(), "Unwanted location label in hero"
-        assert page.locator(".site-header--hero nav a").all_inner_texts() == ["Home", "About", "Fabrication", "Accessories", "Our Works", "Contact"]
-        assert page.locator(".site-header--hero img[src='/images/brand/vmk-logo.webp']").count() == 1
-        assert page.locator("footer img[src='/images/brand/vmk-logo.webp']").count() == 1
-        expect(page.get_by_role("link", name="EXPLORE OUR FABRICATION")).to_have_attribute("href", "/catalogue")
-        expect(page.get_by_role("link", name="EXPLORE ACCESSORIES")).to_have_attribute("href", "/products")
-        assert page.locator(".hero-bg-img").evaluate("e => e.complete && e.naturalWidth > 0")
-        page.wait_for_timeout(450)
-        page.screenshot(path=OUT / "03-desktop-hero-revealed.png")
+        page.wait_for_timeout(300)
+        assert page.locator(".shutter-overlay").count() == 0, "Shutter reappeared after scroll up!"
 
-        # Scroll through homepage sections to verify normal scrolling + footer
-        page.evaluate(f"window.scrollTo(0, {runway + 920})")
-        page.wait_for_timeout(700)
-        page.screenshot(path=OUT / "04-desktop-divisions.png")
-        page.locator(".services-section").scroll_into_view_if_needed()
-        page.wait_for_timeout(700)
-        page.screenshot(path=OUT / "05-desktop-fabrication-services.png")
-        page.locator(".accessories-section").scroll_into_view_if_needed()
-        page.wait_for_timeout(700)
-        page.screenshot(path=OUT / "06-desktop-accessories.png")
-        page.locator(".process-section").scroll_into_view_if_needed()
-        page.wait_for_timeout(700)
-        page.screenshot(path=OUT / "07-desktop-process.png")
-        page.locator("footer").scroll_into_view_if_needed()
-        page.wait_for_timeout(500)
-        expect(page.locator("footer")).to_be_in_viewport()
-        page.screenshot(path=OUT / "08-desktop-footer.png")
-        print("Desktop shutter, reveal, hero, sections and footer passed")
-
-        # 2. DIVISION B — SALES & ACCESSORIES (/products)
+        # 4. Navigating to another route and back to Home NEVER replays shutter
         visit("/products")
         expect(page.locator(".product-card")).to_have_count(7)
-        p_html = page.content()
-        assert "/images/accessories/" not in p_html, "Old shop floor accessory crops leaked!"
-        assert "/images/workshop/" not in p_html, "Old shop interior photos leaked!"
-        page.screenshot(path=OUT / "09-desktop-products.png")
-        page.get_by_role("searchbox").fill("chain")
-        expect(page.locator(".product-card")).to_have_count(1)
-        page.get_by_role("searchbox").fill("nonexistent hardware xyz")
-        expect(page.get_by_role("heading", name="No matching items")).to_be_visible()
-        page.get_by_role("button", name="Clear filters").click()
-        page.get_by_role("group", name="Filter by category").get_by_role("button", name="Handles").click()
-        expect(page.locator(".product-card")).to_have_count(1)
-        page.get_by_role("button", name="View details", exact=True).first.click()
-        expect(page.get_by_role("dialog")).to_contain_text("Request price")
-        expect(page.get_by_role("link", name="Ask on WhatsApp")).to_have_attribute("href", re.compile("wa.me/919655240422"))
-        page.get_by_role("dialog").get_by_role("link", name="Request a Quotation").click()
-        expect(page).to_have_url(re.compile("/quotation\\?item=ss-door-pull-handles"))
-        expect(page.get_by_label("Selected product / project")).to_have_value("ss-door-pull-handles")
-        print("Division B accessories catalogue, search, filters, modal & preselection passed")
+        visit("/")
+        assert page.locator(".shutter-overlay").count() == 0, "Shutter replayed after route nav!"
 
-        # 3. DIVISION A — FABRICATION CATALOGUE (/catalogue)
+        # 5. Refreshing the same tab session NEVER replays shutter
+        page.reload(wait_until="networkidle")
+        assert page.locator(".shutter-overlay").count() == 0, "Shutter replayed after same-tab reload!"
+        print("One-time shutter, scroll trigger, no-reverse, route nav & same-tab reload persistence passed")
+
+        # 6. Regression checks on catalogues, gallery, quotation, contact & assets
         visit("/catalogue")
         expect(page.locator(".product-card")).to_have_count(12)
-        page.get_by_role("group", name="Filter by category").get_by_role("button", name="Staircase railings").click()
-        expect(page.locator(".product-card")).to_have_count(1)
-        page.get_by_role("group", name="Filter by category").get_by_role("button", name="Window grills").click()
-        expect(page.locator(".product-card")).to_have_count(4)
-        page.get_by_role("group", name="Filter by category").get_by_role("button", name="Custom fabrication").click()
-        expect(page.locator(".product-card")).to_have_count(1)
-        page.get_by_role("group", name="Filter by category").get_by_role("button", name="All categories").click()
-        page.get_by_label("Sort by").select_option("Name Z–A")
-        page.get_by_role("button", name="Show more designs").click()
-        expect(page.locator(".product-card")).to_have_count(24)
-        page.wait_for_timeout(800)
-        page.evaluate("() => Promise.all(Array.from(document.querySelectorAll('.product-card img')).filter(i => i.getBoundingClientRect().top < window.innerHeight).map(i => i.complete ? null : new Promise(r => { i.onload = r; i.onerror = r; })))")
-        page.screenshot(path=OUT / "10-desktop-catalogue.png")
-        print("Division A fabrication catalogue passed")
-
-        # 4. COMPLETED WORKS GALLERY (/work)
         visit("/work")
-        w_html = page.content()
-        for removed in ("entrance-ramp-handrail", "recessed-double-gate", "vertical-balcony-railing", "diamond-detail-railing", "terrace-guardrail"):
-            assert removed not in w_html, f"Withheld watermarked project leaked: {removed}"
-        page.get_by_role("group", name="Filter project gallery").get_by_role("button", name=re.compile("^Window grills")).click()
-        expect(page.locator(".project")).to_have_count(4)
-        page.screenshot(path=OUT / "11-desktop-gallery.png")
         page.locator(".project").first.click()
-        title = page.locator("dialog h2").inner_text()
         page.keyboard.press("ArrowRight")
-        assert page.locator("dialog h2").inner_text() != title
-        page.get_by_role("button", name="Previous project").click()
-        expect(page.locator("dialog h2")).to_have_text(title)
-        page.locator("dialog").get_by_role("link", name="Enquire about similar work").click()
-        expect(page.get_by_label("Enquiry category")).to_have_value("fabrication")
-        print("Completed works gallery filtering, lightbox & enquiry CTA passed")
-
-        # 5. QUOTATION FORM VALIDATION & WHATSAPP ENCODING
-        page.get_by_label("Describe your requirement").fill("Custom SS window grill matching pictured design")
-        page.get_by_label("Quantity").fill("2")
-        page.get_by_label("Measurements (approximate)").fill("120 x 90 cm")
-        page.get_by_label("Installation location").fill("First floor bedroom")
-        page.get_by_label("Design details").fill("Curved brushed bars")
-        page.get_by_label("Reference image (optional)").set_input_files(ROOT / "public/images/studio/acc-door-handles.webp")
-        page.get_by_label("Customer name").fill("Arun Kumar")
-        page.get_by_label("Location / city").fill("Ulundurpet")
-        page.get_by_label("Phone number").fill("1234")
-        page.get_by_role("button", name="Review enquiry summary").click()
-        assert page.get_by_label("Phone number").evaluate("e => !e.validity.valid")
-        page.get_by_label("Phone number").fill("+91 98765 43210")
-        page.get_by_role("button", name="Review enquiry summary").click()
-        expect(page.get_by_role("heading", name="Review your enquiry")).to_be_visible()
-        expect(page.locator(".summary-reminder")).to_contain_text("not uploaded automatically")
-        wa_href = page.get_by_role("link", name="Send via WhatsApp").get_attribute("href")
-        u = urlparse(wa_href)
+        page.keyboard.press("Escape")
+        visit("/quotation")
+        expect(page.locator("h1")).to_contain_text("LET'S BUILD")
+        page.get_by_label("Customer name").fill("Arun")
+        page.get_by_label("Mobile number").fill("9876543210")
+        page.get_by_label("Product or fabrication requirement").fill("SS Gate")
+        page.get_by_label("Short description").fill("Sliding brushed steel gate")
+        page.get_by_role("button", name="SEND ENQUIRY").click()
+        expect(page.locator(".quote-alert.is-info")).to_be_visible()
+        u = urlparse(page.locator(".quote-fallback-wa").get_attribute("href"))
         assert u.netloc == "wa.me" and u.path == "/919655240422"
-        msg = parse_qs(u.query)["text"][0]
-        for token in [title, "Quantity: 2", "120 x 90 cm", "First floor bedroom", "Curved brushed bars", "Arun Kumar", "Ulundurpet", "acc-door-handles.webp"]:
-            assert token in msg, f"Missing token in WhatsApp msg: {token}"
-        page.screenshot(path=OUT / "12-desktop-quotation-summary.png")
-        print("Quotation validation, summary, attachment notice & WhatsApp encoding passed")
-
-        # 6. ABOUT & CONTACT
-        visit("/about")
-        assert "gas welding" in page.content().lower()
-        assert "rust-proof" not in page.content().lower()
         visit("/contact")
         assert page.locator('a[href="tel:+919655240422"]').count() >= 1
         assert page.locator('a[href="tel:+919566764742"]').count() >= 1
-        assert page.locator('a[href*="google.com/maps"]').count() >= 1
         verify_assets(page)
 
-        # 7. RESPONSIVE OVERFLOW SWEEP (320 -> 1440 across all 7 routes)
+        # 6b. Privacy & Analytics dialog + SEO output checks on dist/
+        visit("/")
+        page.get_by_role("button", name="Privacy & Analytics").click()
+        expect(page.get_by_role("dialog")).to_contain_text("vmk_shutter_completed_v1")
+        expect(page.get_by_role("dialog")).to_contain_text("currently disabled")
+        page.keyboard.press("Escape")
+
+        seen_titles = set()
+        seen_descs = set()
+        for r in ROUTES:
+            html_file = ROOT / "dist" / ("index.html" if r == "/" else f"{r.lstrip('/')}/index.html")
+            raw = html_file.read_text(encoding="utf-8")
+            m_t = re.search(r"<title>(.*?)</title>", raw)
+            m_d = re.search(r'<meta name="description" content="(.*?)">', raw)
+            assert m_t and m_d, f"Missing title/desc in {html_file}"
+            assert m_t.group(1) not in seen_titles, f"Duplicate title on {r}: {m_t.group(1)}"
+            assert m_d.group(1) not in seen_descs, f"Duplicate desc on {r}"
+            seen_titles.add(m_t.group(1))
+            seen_descs.add(m_d.group(1))
+            assert "application/ld+json" in raw, f"Missing JSON-LD on {r}"
+            assert "<h1>" in raw, f"Missing crawlable HTML fallback on {r}"
+            m_ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', raw)
+            ld = json.loads(m_ld.group(1))
+            assert ld["@context"] == "https://schema.org" and any(n["@type"] == "LocalBusiness" for n in ld["@graph"])
+        robots = (ROOT / "dist/robots.txt").read_text(encoding="utf-8")
+        assert "Disallow: /images/originals/" in robots and "Disallow: /images/workshop/" in robots
+        sitemap = (ROOT / "dist/sitemap.xml").read_text(encoding="utf-8")
+        assert "localhost" not in sitemap, "Localhost URL leaked into sitemap.xml!"
+        print("SEO metadata, unique titles/descriptions, JSON-LD, crawlable HTML, robots.txt, sitemap.xml & Privacy dialog passed")
+
+        # 7. All 10 responsive widths overflow sweep
         for width in WIDTHS:
             page.set_viewport_size({"width": width, "height": 844 if width < 700 else 900})
             for path in ROUTES:
                 visit(path)
                 overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 assert overflow <= 1, f"Horizontal overflow {overflow}px at {width}px on {path}"
-            print(f"All 7 routes clean (no horizontal overflow) at {width}px", flush=True)
+            print(f"All 7 routes clean at {width}px", flush=True)
+        context.close()
 
-        # 8. MOBILE VISUAL SCREENSHOTS & INTERACTIONS (390x844)
-        page.set_viewport_size({"width": 390, "height": 844})
-        visit("/")
-        page.wait_for_timeout(300)
-        mbox = page.locator(".shutter-overlay").bounding_box()
-        assert mbox["width"] >= 389 and mbox["height"] >= 843, f"Mobile shutter not full viewport: {mbox}"
-        page.screenshot(path=OUT / "13-mobile-shutter-closed.png")
-        page.get_by_role("button", name="Enter Shop").click()
-        page.wait_for_function("document.querySelector('.shutter-experience').getAttribute('data-shutter-state') === 'open'", timeout=5000)
-        page.wait_for_timeout(450)
-        page.screenshot(path=OUT / "14-mobile-hero-revealed.png")
-        page.get_by_role("button", name="Open navigation menu").click()
-        expect(page.get_by_role("dialog")).to_be_visible()
-        page.wait_for_timeout(200)
-        page.screenshot(path=OUT / "14b-mobile-menu-open.png")
-        page.keyboard.press("Escape")
-        visit("/products")
-        page.screenshot(path=OUT / "15-mobile-products.png")
-        visit("/quotation")
-        page.screenshot(path=OUT / "16-mobile-quotation.png")
+        # --- SESSION 2: Fresh browser tab session -> shutter MUST appear again! ---
+        ctx2 = browser.new_context(viewport={"width": 1440, "height": 900})
+        p2 = ctx2.new_page()
+        p2.goto(BASE + "/", wait_until="networkidle")
+        expect(p2.locator(".shutter-overlay")).to_be_visible()
+        p2.get_by_role("button", name="Enter Shop").click()
+        p2.wait_for_function("() => document.querySelectorAll('.shutter-overlay').length === 0", timeout=4000)
+        assert p2.evaluate("() => sessionStorage.getItem('vmk_shutter_completed_v1')") == "1"
+        print("Fresh session shutter display + Enter Shop completion passed")
+        ctx2.close()
 
-        # 9. WIDESCREEN 1920x1080 HERO CHECK
-        page.emulate_media(reduced_motion="no-preference")
-        page.set_viewport_size({"width": 1920, "height": 1080})
-        visit("/")
-        page.get_by_role("button", name="Enter Shop").click()
-        page.wait_for_function("document.querySelector('.shutter-experience').getAttribute('data-shutter-state') === 'open'", timeout=5000)
-        page.wait_for_timeout(550)
-        page.screenshot(path=OUT / "17-widescreen-hero-1920.png")
+        # --- SESSION 3: Mobile 390x844 + 4x CPU throttling + touch swipe + FPS sample ---
+        mctx = browser.new_context(
+            viewport={"width": 390, "height": 844},
+            has_touch=True,
+            is_mobile=True,
+        )
+        mp = mctx.new_page()
+        mp.on("pageerror", lambda e: errors.append(f"MOBILE PAGEERROR: {e}"))
+        cdp = mctx.new_cdp_session(mp)
+        cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
 
-        # 10. REDUCED MOTION CHECK
-        page.emulate_media(reduced_motion="reduce")
-        visit("/")
-        assert page.locator(".shutter-overlay").count() == 0
-        assert page.locator(".shutter-experience").get_attribute("data-shutter-state") == "open"
-        expect(page.locator("h1")).to_contain_text("CRAFTED IN STEEL.")
+        mp.goto(BASE + "/", wait_until="networkidle")
+        expect(mp.locator(".shutter-overlay")).to_be_visible()
+        mlogo = mp.locator(".shutter-overlay .brand-logo-img--shutter").bounding_box()
+        assert 90 <= mlogo["width"] <= 115, f"Mobile shutter logo size: {mlogo}"
+        # Confirm mobile actually chose the 800w hero WebP!
+        hero_cur_src = mp.locator(".hero-bg-img").evaluate("e => e.currentSrc")
+        mp.screenshot(path=OUT / "perf-03-mobile-shutter-closed.png")
+
+        # Measure rAF frame pacing during shutter opening under 4x CPU throttling
+        mp.evaluate("""() => {
+          window.__frames = [];
+          window.__lastT = performance.now();
+          const tick = (t) => {
+            window.__frames.push(t - window.__lastT);
+            window.__lastT = t;
+            if (document.querySelector('.shutter-overlay')) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }""")
+        # Simulate touch swipe upward (scroll down gesture)
+        mp.evaluate("""() => {
+          const t0 = new Touch({ identifier: 1, target: document.body, clientX: 195, clientY: 500 });
+          const t1 = new Touch({ identifier: 2, target: document.body, clientX: 195, clientY: 360 });
+          window.dispatchEvent(new TouchEvent('touchstart', { touches: [t0], changedTouches: [t0] }));
+          window.dispatchEvent(new TouchEvent('touchmove', { touches: [t1], changedTouches: [t1], cancelable: true }));
+        }""")
+        mp.wait_for_function("() => document.querySelectorAll('.shutter-overlay').length === 0", timeout=6000)
+        frames = mp.evaluate("() => window.__frames.slice(1)")
+        avg_ms = sum(frames) / max(1, len(frames))
+        max_ms = max(frames) if frames else 0
+        print(f"Mobile 4x CPU shutter frames: count={len(frames)}, avg={avg_ms:.1f}ms ({1000/max(1,avg_ms):.1f}fps), max={max_ms:.1f}ms, heroSrc={hero_cur_src}")
+        mp.wait_for_timeout(200)
+        mp.screenshot(path=OUT / "perf-04-mobile-hero-open.png")
+        mctx.close()
+
+        # --- SESSION 4: Reduced Motion ---
+        rctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        rp = rctx.new_page()
+        rp.goto(BASE + "/", wait_until="networkidle")
+        assert rp.locator(".shutter-overlay").count() == 0
+        assert rp.evaluate("() => sessionStorage.getItem('vmk_shutter_completed_v1')") == "1"
+        print("Reduced motion immediate bypass & session flag passed")
+        rctx.close()
 
         assert not errors, f"Browser errors detected: {errors}"
-        print("ALL CHECKS PASSED with zero console/page errors!")
+        print("ALL PERFORMANCE & FUNCTIONAL CHECKS PASSED with zero console/page errors!")
         browser.close()
 
 

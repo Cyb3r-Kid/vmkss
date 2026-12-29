@@ -16,6 +16,7 @@ import {
 } from "../data/products";
 import { categories } from "../data/categories";
 import { business, wa, quoteLink } from "../data/site";
+import { trackEvent } from "../services/analytics";
 import { Action, Dialog, Kicker, PageHeading, Photo } from "./UI";
 import { Reveal } from "./Motion";
 
@@ -258,6 +259,7 @@ export function Catalogue({ type }) {
                 onClick={() => {
                   setCategory(c);
                   setLimit(12);
+                  trackEvent("category_select", { division: type, category: c });
                 }}
               >
                 {c}
@@ -320,7 +322,18 @@ export function Catalogue({ type }) {
             <>
               <div className="product-grid">
                 {filtered.slice(0, limit).map((p) => (
-                  <ProductCard item={p} onDetail={setItem} key={p.id} />
+                  <ProductCard
+                    item={p}
+                    onDetail={(selected) => {
+                      setItem(selected);
+                      trackEvent("product_view", {
+                        division: selected.type,
+                        category: selected.category,
+                        item_id: selected.id,
+                      });
+                    }}
+                    key={p.id}
+                  />
                 ))}
               </div>
               {limit < filtered.length && (
@@ -443,6 +456,10 @@ export function Gallery({ preview = false }) {
                       onClick={() => {
                         setCategory(c);
                         setLimit(12);
+                        trackEvent("category_select", {
+                          division: "completed_work",
+                          category: c,
+                        });
                       }}
                     >
                       {c} <span className="pill-count">{count}</span>

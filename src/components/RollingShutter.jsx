@@ -1,367 +1,238 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "./UI";
+import { business } from "../data/site";
+import { trackEvent } from "../services/analytics";
 
-gsap.registerPlugin(ScrollTrigger);
+export const SHUTTER_STORAGE_KEY = "vmk_shutter_completed_v1";
 
-const DESKTOP_SLATS = 26;
-const MOBILE_SLATS = 18;
+// In-memory fallback when sessionStorage is unavailable or throws
+let memoryCompleted = false;
 
-export default function RollingShutter({ children, onStateChange }) {
-  const experienceRef = useRef(null);
+export function hasShutterCompleted() {
+  if (memoryCompleted) return true;
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    markShutterCompleted();
+    return true;
+  }
+  try {
+    if (window.sessionStorage.getItem(SHUTTER_STORAGE_KEY) === "1") {
+      memoryCompleted = true;
+      return true;
+    }
+  } catch {
+    return memoryCompleted;
+  }
+  return false;
+}
+
+export function markShutterCompleted() {
+  memoryCompleted = true;
+  try {
+    window.sessionStorage.setItem(SHUTTER_STORAGE_KEY, "1");
+  } catch {
+    // Fallback to in-memory flag only
+  }
+}
+
+export default function RollingShutter({ onComplete }) {
   const overlayRef = useRef(null);
   const curtainRef = useRef(null);
   const housingRef = useRef(null);
   const leftRailRef = useRef(null);
   const rightRailRef = useRef(null);
-  const thresholdRef = useRef(null);
-  const shadowRef = useRef(null);
   const hudRef = useRef(null);
-  const scrimRef = useRef(null);
-  const slatsRef = useRef([]);
-  const progressBarRef = useRef(null);
-  const lastStateRef = useRef("closed");
-  const lastReadyRef = useRef(false);
+  const tlRef = useRef(null);
+  const triggeredRef = useRef(false);
+  const touchStartYRef = useRef(null);
 
-  const [reducedMotion, setReducedMotion] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  });
-  const [slatCount, setSlatCount] = useState(() => {
-    if (typeof window === "undefined") return DESKTOP_SLATS;
-    return window.innerWidth < 700 ? MOBILE_SLATS : DESKTOP_SLATS;
-  });
-  const [shutterOpen, setShutterOpen] = useState(reducedMotion);
-  const [shutterState, setShutterState] = useState(
-    reducedMotion ? "open" : "closed",
-  );
+  const [mounted, setMounted] = useState(() => !hasShutterCompleted());
+  const [opening, setOpening] = useState(false);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMq = () => {
-      setReducedMotion(mq.matches);
-      if (mq.matches) {
-        setShutterOpen(true);
-        setShutterState("open");
-        onStateChange?.(true, 1, true);
-      }
-    };
-    const onResize = () => {
-      setSlatCount(window.innerWidth < 700 ? MOBILE_SLATS : DESKTOP_SLATS);
-    };
-    mq.addEventListener("change", onMq);
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      mq.removeEventListener("change", onMq);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [onStateChange]);
+  const finish = useCallback(() => {
+    markShutterCompleted();
+    document.documentElement.classList.remove("shutter-locked");
+    setMounted(false);
+    onComplete?.();
+    const heroHeading = document.querySelector("#homepage-hero h1");
+    heroHeading?.focus?.({ preventScroll: true });
+  }, [onComplete]);
 
-  useLayoutEffect(() => {
-    if (reducedMotion || !experienceRef.current || !curtainRef.current) {
-      setShutterOpen(true);
-      setShutterState("open");
-      onStateChange?.(true, 1, true);
-      return;
-    }
+  const triggerOpen = useCallback(
+    (trigger = "button") => {
+      if (triggeredRef.current || !mounted || !curtainRef.current) return;
+      triggeredRef.current = true;
+      setOpening(true);
+      trackEvent("shutter_open", { trigger });
 
-    const experience = experienceRef.current;
-    const heroBg = experience.querySelector(".hero-bg-img");
-    const slats = slatsRef.current.filter(Boolean);
-
-    const ctx = gsap.context(() => {
-      gsap.set(curtainRef.current, { yPercent: 0 });
-      gsap.set(housingRef.current, { yPercent: 0, autoAlpha: 1 });
-      gsap.set(leftRailRef.current, { xPercent: 0, autoAlpha: 1 });
-      gsap.set(rightRailRef.current, { xPercent: 0, autoAlpha: 1 });
-      gsap.set(thresholdRef.current, { yPercent: 0, autoAlpha: 1 });
-      gsap.set(shadowRef.current, { yPercent: 0, opacity: 0.48 });
-      gsap.set(hudRef.current, { autoAlpha: 1, y: 0 });
-      gsap.set(scrimRef.current, { opacity: 0.3 });
-      if (heroBg) {
-        gsap.set(heroBg, { scale: 1.06 });
-      }
-      if (progressBarRef.current) {
-        gsap.set(progressBarRef.current, { scaleX: 0 });
-      }
-
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: experience,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.35,
-          invalidateOnRefresh: true,
-          onUpdate(self) {
-            const p = self.progress;
-            experience.dataset.shutterProgress = p.toFixed(3);
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${p})`;
-            }
-            const nextState =
-              p >= 0.96 ? "open" : p > 0.015 ? "opening" : "closed";
-            const ready = p >= 0.7;
-            if (nextState !== lastStateRef.current || ready !== lastReadyRef.current) {
-              lastStateRef.current = nextState;
-              lastReadyRef.current = ready;
-              setShutterState(nextState);
-              const isOpen = nextState === "open";
-              setShutterOpen(isOpen);
-              onStateChange?.(isOpen, p, ready);
-            }
-          },
-        },
-      });
+      const isMobile = window.innerWidth < 700;
+      const tl = gsap.timeline({ onComplete: finish });
+      tlRef.current = tl;
 
       tl.to(
         hudRef.current,
-        { autoAlpha: 0, y: -14, duration: 0.14, ease: "power2.out" },
+        { autoAlpha: 0, duration: 0.16, ease: "power1.out" },
         0,
-      );
-
-      tl.to(
-        thresholdRef.current,
-        { yPercent: 100, autoAlpha: 0, duration: 0.12, ease: "power1.out" },
-        0.02,
       );
 
       tl.to(
         curtainRef.current,
-        { yPercent: -102, duration: 0.86, ease: "power1.inOut" },
-        0,
-      );
-
-      if (slats.length) {
-        slats.forEach((slat, i) => {
-          const ratio = i / Math.max(1, slats.length - 1);
-          const startAt = Math.min(0.62, ratio * 0.62);
-          tl.to(
-            slat,
-            { scaleY: 0.62, opacity: 0.72, duration: 0.18, ease: "power1.in" },
-            startAt,
-          );
-        });
-      }
-
-      tl.to(
-        shadowRef.current,
-        { yPercent: -100, opacity: 0, duration: 0.82, ease: "power1.inOut" },
-        0,
+        {
+          yPercent: -102,
+          duration: isMobile ? 0.72 : 0.9,
+          ease: "power2.inOut",
+          force3D: true,
+        },
+        0.04,
       );
 
       tl.to(
-        scrimRef.current,
-        { opacity: 0, duration: 0.82, ease: "power1.out" },
-        0.06,
-      );
-
-      if (heroBg) {
-        tl.to(heroBg, { scale: 1, duration: 0.94, ease: "power2.out" }, 0.04);
-      }
-
-      tl.to(
-        leftRailRef.current,
-        { xPercent: -105, autoAlpha: 0, duration: 0.16, ease: "power2.in" },
-        0.82,
-      );
-      tl.to(
-        rightRailRef.current,
-        { xPercent: 105, autoAlpha: 0, duration: 0.16, ease: "power2.in" },
-        0.82,
+        [leftRailRef.current, rightRailRef.current],
+        { autoAlpha: 0, duration: 0.18, ease: "power1.out" },
+        isMobile ? 0.66 : 0.82,
       );
 
       tl.to(
         housingRef.current,
-        { yPercent: -115, autoAlpha: 0, duration: 0.16, ease: "power2.in" },
-        0.84,
+        {
+          yPercent: -108,
+          duration: 0.22,
+          ease: "power2.in",
+          force3D: true,
+        },
+        isMobile ? 0.64 : 0.8,
       );
+    },
+    [finish, mounted],
+  );
 
-      ScrollTrigger.refresh();
-      const initProgress = ScrollTrigger.getAll().reduce(
-        (acc, st) => (st.trigger === experience ? st.progress : acc),
-        0,
-      );
-      if (initProgress >= 0.96) {
-        lastStateRef.current = "open";
-        lastReadyRef.current = true;
-        setShutterState("open");
-        setShutterOpen(true);
-        onStateChange?.(true, initProgress, true);
-      } else {
-        onStateChange?.(false, initProgress, initProgress >= 0.7);
+  useEffect(() => {
+    if (!mounted) {
+      document.documentElement.classList.remove("shutter-locked");
+      onComplete?.();
+      return;
+    }
+
+    document.documentElement.classList.add("shutter-locked");
+
+    const onWheel = (e) => {
+      if (triggeredRef.current) return;
+      if (e.deltaY > 10) {
+        e.preventDefault();
+        triggerOpen("scroll");
       }
-    }, experience);
+    };
 
-    return () => ctx.revert();
-  }, [reducedMotion, slatCount, onStateChange]);
+    const onTouchStart = (e) => {
+      if (triggeredRef.current) return;
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
 
-  function openShutter() {
-    const el = experienceRef.current;
-    if (!el) return;
-    const distance = el.offsetHeight - window.innerHeight;
-    const target = el.offsetTop + Math.max(0, distance);
-    window.scrollTo({
-      top: target,
-      behavior: reducedMotion ? "instant" : "smooth",
-    });
-    window.setTimeout(
-      () => {
-        const heading = el.querySelector("h1");
-        heading?.focus?.({ preventScroll: true });
-      },
-      reducedMotion ? 50 : 950,
-    );
-  }
+    const onTouchMove = (e) => {
+      if (triggeredRef.current || touchStartYRef.current === null) return;
+      const currentY = e.touches[0]?.clientY ?? touchStartYRef.current;
+      if (touchStartYRef.current - currentY > 22) {
+        e.preventDefault();
+        triggerOpen("scroll");
+      }
+    };
+
+    const onKeyDown = (e) => {
+      if (triggeredRef.current) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        triggerOpen("keyboard");
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.documentElement.classList.remove("shutter-locked");
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKeyDown);
+      tlRef.current?.kill();
+      tlRef.current = null;
+    };
+  }, [mounted, onComplete, triggerOpen]);
+
+  if (!mounted) return null;
 
   return (
     <div
-      ref={experienceRef}
-      className={"shutter-experience" + (reducedMotion ? " is-reduced" : "")}
-      data-shutter-state={shutterState}
-      data-shutter-progress={reducedMotion ? "1.000" : "0.000"}
+      ref={overlayRef}
+      className={"shutter-overlay" + (opening ? " is-opening" : "")}
+      data-shutter-state={opening ? "opening" : "closed"}
+      role="region"
+      aria-label="VMK SS STEEL entrance shutter"
     >
-      <div className="shutter-sticky">
-        <div
-          className="shutter-underlay"
-          aria-hidden={!shutterOpen ? "true" : undefined}
-          inert={!shutterOpen ? "" : undefined}
-        >
-          {children}
-          {!reducedMotion && (
-            <div className="shutter-underlay-scrim" ref={scrimRef} />
-          )}
+      {/* Single GPU-composited brushed stainless-steel slat curtain */}
+      <div className="shutter-curtain" ref={curtainRef}>
+        <div className="shutter-surface" aria-hidden="true" />
+
+        {/* Architectural matte steel brand plate */}
+        <div className="shutter-branding">
+          <div className="shutter-lockup-plate">
+            <BrandLogo size="shutter" asLink={false} priority />
+            <div className="shutter-lockup-copy" aria-hidden="true">
+              <strong className="shutter-lockup-name">{business.name}</strong>
+              <span className="shutter-lockup-rule" />
+              <span className="shutter-lockup-sub">{business.descriptor}</span>
+            </div>
+          </div>
         </div>
 
-        {!reducedMotion && (
-          <div
-            ref={overlayRef}
-            className={"shutter-overlay" + (shutterOpen ? " is-open" : "")}
-            aria-hidden={shutterOpen ? "true" : undefined}
-            inert={shutterOpen ? "" : undefined}
-            role="region"
-            aria-label="VMK SS STEEL entrance shutter"
-          >
-            <div className="shutter-aperture">
-              <div className="shutter-curtain" ref={curtainRef}>
-                <div className="shutter-slats" aria-hidden="true">
-                  {Array.from({ length: slatCount }, (_, i) => (
-                    <div
-                      key={i}
-                      ref={(el) => {
-                        slatsRef.current[i] = el;
-                      }}
-                      className="shutter-slat"
-                    >
-                      <span className="shutter-slat-ridge" />
-                      <span className="shutter-slat-groove" />
-                    </div>
-                  ))}
-                </div>
+        {/* Extruded bottom locking rail */}
+        <div className="shutter-bottom-bar" aria-hidden="true">
+          <span className="shutter-lock-plate" />
+          <span className="shutter-handle" />
+          <span className="shutter-center-latch" />
+          <span className="shutter-handle" />
+          <span className="shutter-lock-plate" />
+        </div>
+      </div>
 
-                {/* Official VMK SS STEEL circular metallic emblem */}
-                <div className="shutter-branding">
-                  <div className="shutter-logo-halo">
-                    <BrandLogo size="shutter" asLink={false} priority />
-                  </div>
-                </div>
+      {/* Architectural C-channel side guide rails */}
+      <div
+        className="shutter-rail shutter-rail--left"
+        ref={leftRailRef}
+        aria-hidden="true"
+      />
+      <div
+        className="shutter-rail shutter-rail--right"
+        ref={rightRailRef}
+        aria-hidden="true"
+      />
 
-                <div className="shutter-lighting" aria-hidden="true" />
+      {/* Overhead sheet-metal rolling shutter housing */}
+      <div className="shutter-housing" ref={housingRef} aria-hidden="true">
+        <div className="shutter-housing-face" />
+        <div className="shutter-housing-lip" />
+      </div>
 
-                <div className="shutter-bottom-bar" aria-hidden="true">
-                  <span className="shutter-lock-plate">
-                    <i />
-                  </span>
-                  <span className="shutter-handle" />
-                  <span className="shutter-center-latch">
-                    <i />
-                  </span>
-                  <span className="shutter-handle" />
-                  <span className="shutter-lock-plate">
-                    <i />
-                  </span>
-                </div>
-              </div>
-
-              <div
-                className="shutter-drop-shadow"
-                ref={shadowRef}
-                aria-hidden="true"
-              />
-            </div>
-
-            <div
-              className="shutter-rail shutter-rail--left"
-              ref={leftRailRef}
-              aria-hidden="true"
-            >
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-            <div
-              className="shutter-rail shutter-rail--right"
-              ref={rightRailRef}
-              aria-hidden="true"
-            >
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-
-            <div
-              className="shutter-threshold"
-              ref={thresholdRef}
-              aria-hidden="true"
-            />
-
-            <div
-              className="shutter-housing"
-              ref={housingRef}
-              aria-hidden="true"
-            >
-              <div className="shutter-housing-face">
-                <span className="shutter-bolt" />
-                <span className="shutter-housing-rib" />
-                <span className="shutter-housing-rib" />
-                <span className="shutter-bolt" />
-              </div>
-              <div className="shutter-housing-lip" />
-              <div className="shutter-housing-progress">
-                <span ref={progressBarRef} />
-              </div>
-            </div>
-
-            <div className="shutter-hud" ref={hudRef}>
-              <div className="shutter-cue" aria-hidden="true">
-                <ArrowDown size={14} className="shutter-cue-arrow" />
-                <span>SCROLL TO OPEN</span>
-              </div>
-              <button
-                type="button"
-                className="shutter-enter-btn"
-                onClick={openShutter}
-              >
-                <span>Enter Shop</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
-            </div>
-
-            <span className="sr-only" aria-live="polite">
-              {shutterOpen
-                ? "Shutter open. Homepage is now accessible."
-                : "Closed metallic rolling shutter. Scroll down or activate Enter Shop to open VMK SS STEEL."}
-            </span>
-          </div>
-        )}
+      {/* Restrained opening cue & Enter Shop trigger */}
+      <div className="shutter-hud" ref={hudRef}>
+        <div className="shutter-cue" aria-hidden="true">
+          <ArrowDown size={13} />
+          <span>SCROLL TO OPEN</span>
+        </div>
+        <button
+          type="button"
+          className="shutter-enter-btn"
+          onClick={() => triggerOpen("button")}
+        >
+          <span>Enter Shop</span>
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

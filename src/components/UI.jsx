@@ -10,38 +10,54 @@ import {
 } from "lucide-react";
 import { business, locality, telephone, wa, navigation } from "../data/site";
 import { categories } from "../data/categories";
+import { isAnalyticsEnabled } from "../services/analytics";
 
-export const LOGO_SRC = "/images/brand/vmk-logo.webp";
+export const LOGO_SRC = "/images/brand/vmk-logo-256.webp";
 
 export function BrandLogo({
   size = "nav",
   asLink = true,
   priority = false,
+  withText = false,
   className = "",
 }) {
-  const img = (
-    <img
-      src={LOGO_SRC}
-      width="600"
-      height="600"
-      alt={business.name + " — " + business.descriptor}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      className={`brand-logo-img brand-logo-img--${size} ${className}`.trim()}
-    />
+  const showLockup = withText || size === "nav" || size === "menu";
+  const content = (
+    <>
+      <img
+        src={LOGO_SRC}
+        width="256"
+        height="256"
+        alt={business.name + " — " + business.descriptor}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        className={`brand-logo-img brand-logo-img--${size} ${className}`.trim()}
+      />
+      {showLockup && (
+        <span className={`brand-lockup brand-lockup--${size}`} aria-hidden="true">
+          <strong className="brand-lockup-main">VMK</strong>
+          <span className="brand-lockup-sub">SS STEEL</span>
+          <small className="brand-lockup-desc">{business.descriptor}</small>
+        </span>
+      )}
+    </>
   );
 
   if (!asLink) {
-    return <span className={`brand brand--${size}`}>{img}</span>;
+    return (
+      <span className={`brand brand--${size} ${showLockup ? "has-lockup" : ""}`.trim()}>
+        {content}
+      </span>
+    );
   }
 
   return (
     <a
       href="/"
-      className={`brand brand--${size}`}
+      className={`brand brand--${size} ${showLockup ? "has-lockup" : ""}`.trim()}
       aria-label={business.name + " home"}
     >
-      {img}
+      {content}
     </a>
   );
 }
@@ -209,6 +225,7 @@ export function Header({
 }
 
 export function Footer() {
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const scrollToTop = (e) => {
     const heroAnchor = document.getElementById("homepage-hero");
     if (heroAnchor) {
@@ -295,11 +312,56 @@ export function Footer() {
           © {new Date().getFullYear()} {business.name} — {business.descriptor}.{" "}
           {locality} – {business.postalCode}.
         </span>
-        <a href="#top" onClick={scrollToTop} className="back-to-top">
-          <span>Back to top</span>
-          <ArrowUp size={14} aria-hidden="true" />
-        </a>
+        <div className="footer-bottom-links">
+          <button
+            type="button"
+            className="footer-privacy-btn"
+            onClick={() => setPrivacyOpen(true)}
+          >
+            Privacy &amp; Analytics
+          </button>
+          <a href="#top" onClick={scrollToTop} className="back-to-top">
+            <span>Back to top</span>
+            <ArrowUp size={14} aria-hidden="true" />
+          </a>
+        </div>
       </div>
+      {privacyOpen && (
+        <Dialog
+          label="Privacy and analytics notice"
+          className="privacy-dialog"
+          onClose={() => setPrivacyOpen(false)}
+        >
+          <div className="privacy-dialog-head">
+            <h2>Privacy &amp; Analytics</h2>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Close privacy notice"
+              onClick={() => setPrivacyOpen(false)}
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <p>
+            This website stores a temporary flag in your browser tab&apos;s{" "}
+            <code>sessionStorage</code> (<code>vmk_shutter_completed_v1</code>)
+            solely so the opening shutter runs only once per visit. It clears
+            automatically when you close the tab.
+          </p>
+          <p>
+            {isAnalyticsEnabled()
+              ? "Anonymous usage statistics are enabled via Google Analytics 4 to understand popular pages and enquiry clicks. Names, phone numbers and enquiry descriptions are never sent to analytics."
+              : "Google Analytics is currently disabled because no measurement ID is configured for this deployment."}
+          </p>
+          <p>
+            Quotation details submitted through the form are sent only to the
+            configured Formspree endpoint for {business.name} to respond to your
+            enquiry, or opened in WhatsApp when you choose to message us
+            directly.
+          </p>
+        </Dialog>
+      )}
     </footer>
   );
 }
@@ -313,7 +375,15 @@ export function Kicker({ children, light = false }) {
   );
 }
 
-export function Photo({ photo, large = false, priority = false, ...rest }) {
+export function Photo({
+  photo,
+  large = false,
+  priority = false,
+  fetchPriority,
+  srcSetOverride,
+  sizesOverride,
+  ...rest
+}) {
   if (!photo) return null;
   const thumbWidth = Math.min(
     photo.width || 650,
@@ -321,31 +391,34 @@ export function Photo({ photo, large = false, priority = false, ...rest }) {
       650 * Math.min(1, (photo.width || 4) / Math.max(1, photo.height || 3)),
     ),
   );
+  const srcSet =
+    srcSetOverride ||
+    (large || !photo.small || thumbWidth === photo.width
+      ? undefined
+      : photo.small +
+        " " +
+        thumbWidth +
+        "w, " +
+        photo.src +
+        " " +
+        photo.width +
+        "w");
+  const sizes =
+    sizesOverride ||
+    (large
+      ? undefined
+      : "(max-width:600px) 95vw, (max-width:960px) 48vw, 34vw");
   return (
     <img
       src={large ? photo.src : photo.small || photo.src}
-      srcSet={
-        large || !photo.small || thumbWidth === photo.width
-          ? undefined
-          : photo.small +
-            " " +
-            thumbWidth +
-            "w, " +
-            photo.src +
-            " " +
-            photo.width +
-            "w"
-      }
-      sizes={
-        large
-          ? undefined
-          : "(max-width:600px) 95vw, (max-width:960px) 48vw, 34vw"
-      }
+      srcSet={srcSet}
+      sizes={sizes}
       width={photo.width}
       height={photo.height}
       alt={photo.alt}
       loading={priority ? "eager" : "lazy"}
-      decoding="async"
+      decoding={priority ? "sync" : "async"}
+      fetchPriority={fetchPriority}
       {...rest}
     />
   );
