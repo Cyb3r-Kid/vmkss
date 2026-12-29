@@ -1,0 +1,93 @@
+{
+  "accessories-floor": {
+    "src": "/images/workshop/accessories-floor.webp",
+    "small": "/images/workshop/accessories-floor-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Chain, wheels and loose fittings arranged in the shop"
+  },
+  "door-handles": {
+    "src": "/images/workshop/door-handles.webp",
+    "small": "/images/workshop/door-handles-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Decorative posts and polished ornamental fittings on display"
+  },
+  "fabrication-materials": {
+    "src": "/images/workshop/fabrication-materials.webp",
+    "small": "/images/workshop/fabrication-materials-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Rollers, wheels and packaged fittings in the shop"
+  },
+  "steel-accessories": {
+    "src": "/images/workshop/steel-accessories.webp",
+    "small": "/images/workshop/steel-accessories-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Railing samples and small fittings on a workshop shelf"
+  },
+  "steel-display": {
+    "src": "/images/workshop/steel-display.webp",
+    "small": "/images/workshop/steel-display-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Polished fittings stacked on the shop shelf"
+  },
+  "steel-railings": {
+    "src": "/images/workshop/steel-railings.webp",
+    "small": "/images/workshop/steel-railings-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Loose components displayed in the sales shop"
+  },
+  "workshop-front": {
+    "src": "/images/workshop/workshop-front.webp",
+    "small": "/images/workshop/workshop-front-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Fabricated grille panels inside the VMK workshop"
+  },
+  "workshop-storage": {
+    "src": "/images/workshop/workshop-storage.webp",
+    "small": "/images/workshop/workshop-storage-small.webp",
+    "width": 1500,
+    "height": 1125,
+    "alt": "Interior shelving and metalwork at VMK"
+  },
+  "link-chain": {
+    "src": "/images/accessories/link-chain.webp",
+    "small": "/images/accessories/link-chain-small.webp",
+    "width": 799,
+    "height": 496,
+    "alt": "Coiled link chain"
+  },
+  "roller-wheels": {
+    "src": "/images/accessories/roller-wheels.webp",
+    "small": "/images/accessories/roller-wheels-small.webp",
+    "width": 676,
+    "height": 553,
+    "alt": "Red roller wheels"
+  },
+  "ornamental-fittings": {
+    "src": "/images/accessories/ornamental-fittings.webp",
+    "small": "/images/accessories/ornamental-fittings-small.webp",
+    "width": 676,
+    "height": 703,
+    "alt": "Ornamental steel fittings"
+  },
+  "decorative-posts": {
+    "src": "/images/accessories/decorative-posts.webp",
+    "small": "/images/accessories/decorative-posts-small.webp",
+    "width": 1045,
+    "height": 669,
+    "alt": "Decorative square posts"
+  },
+  "sphere-fittings": {
+    "src": "/images/accessories/sphere-fittings.webp",
+    "small": "/images/accessories/sphere-fittings-small.webp",
+    "width": 706,
+    "height": 403,
+    "alt": "Polished ball fittings"
+  }
+}

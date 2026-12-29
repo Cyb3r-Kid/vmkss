@@ -1,0 +1,93 @@
+{
+  "hero-architectural": {
+    "src": "/images/studio/hero-architectural.webp",
+    "small": "/images/studio/hero-architectural-small.webp",
+    "width": 1344,
+    "height": 756,
+    "alt": "Modern architectural entrance with brushed stainless-steel main gate and glass balcony railing"
+  },
+  "division-accessories": {
+    "src": "/images/studio/division-accessories.webp",
+    "small": "/images/studio/division-accessories-small.webp",
+    "width": 1344,
+    "height": 756,
+    "alt": "Curated stainless-steel door handle, hinges, clamp, chain, roller wheel and spheres on dark slate"
+  },
+  "cat-staircase-railing": {
+    "src": "/images/studio/cat-staircase-railing.webp",
+    "small": "/images/studio/cat-staircase-railing-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Modern brushed stainless-steel staircase railing with horizontal infill rods"
+  },
+  "cat-custom-fabrication": {
+    "src": "/images/studio/cat-custom-fabrication.webp",
+    "small": "/images/studio/cat-custom-fabrication-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Custom stainless-steel entrance canopy and protective louver grill structure"
+  },
+  "acc-door-handles": {
+    "src": "/images/studio/acc-door-handles.webp",
+    "small": "/images/studio/acc-door-handles-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Brushed and polished stainless-steel architectural door pull and lever handles"
+  },
+  "acc-door-fittings": {
+    "src": "/images/studio/acc-door-fittings.webp",
+    "small": "/images/studio/acc-door-fittings-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Stainless-steel butt hinges, barrel bolt latch and door lock faceplate hardware"
+  },
+  "acc-steel-hardware": {
+    "src": "/images/studio/acc-steel-hardware.webp",
+    "small": "/images/studio/acc-steel-hardware-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Stainless-steel handrail brackets, glass spigot clamps, floor flanges and tube connectors"
+  },
+  "acc-link-chains": {
+    "src": "/images/studio/acc-link-chains.webp",
+    "small": "/images/studio/acc-link-chains-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Coiled polished stainless-steel welded oval link chains"
+  },
+  "acc-wheels-rollers": {
+    "src": "/images/studio/acc-wheels-rollers.webp",
+    "small": "/images/studio/acc-wheels-rollers-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Stainless-steel V-groove sliding gate roller wheels and heavy-duty swivel caster"
+  },
+  "acc-furniture-fittings": {
+    "src": "/images/studio/acc-furniture-fittings.webp",
+    "small": "/images/studio/acc-furniture-fittings-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Brushed stainless-steel drawer pulls, cabinet knobs, L-brackets and adjustable furniture legs"
+  },
+  "acc-decorative-fittings": {
+    "src": "/images/studio/acc-decorative-fittings.webp",
+    "small": "/images/studio/acc-decorative-fittings-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Polished stainless-steel spheres, fluted post caps, base collars and decorative laser-cut rosette"
+  },
+  "process-gas-welding": {
+    "src": "/images/studio/process-gas-welding.webp",
+    "small": "/images/studio/process-gas-welding-small.webp",
+    "width": 1152,
+    "height": 864,
+    "alt": "Fabricator performing precision gas-shielded welding on a brushed stainless-steel frame joint"
+  },
+  "onsite-welding-gate": {
+    "src": "/images/projects/dark-panel-entrance-gate.webp",
+    "small": "/images/projects/dark-panel-entrance-gate-small.webp",
+    "width": 1500,
+    "height": 682,
+    "alt": "Fabrication team performing gas welding installation on a custom stainless-steel main gate"
+  }
+}

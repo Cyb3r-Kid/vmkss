@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "rose-panel-entrance-gate",
+    "name": "Rose-panel entrance gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/rose-panel-entrance-gate.webp",
+        "small": "/images/projects/rose-panel-entrance-gate-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Rose-panel entrance gate photographed at the site"
+      },
+      {
+        "src": "/images/projects/rose-panel-entrance-gate-detail.webp",
+        "small": "/images/projects/rose-panel-entrance-gate-detail-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Rose-panel entrance gate photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "diamond-inlay-entrance-gate",
+    "name": "Diamond-inlay entrance gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/diamond-inlay-entrance-gate.webp",
+        "small": "/images/projects/diamond-inlay-entrance-gate-small.webp",
+        "width": 864,
+        "height": 1152,
+        "alt": "Diamond-inlay entrance gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "green-panel-entry-gate",
+    "name": "Green-panel entry gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/green-panel-entry-gate.webp",
+        "small": "/images/projects/green-panel-entry-gate-small.webp",
+        "width": 1500,
+        "height": 1125,
+        "alt": "Green-panel entry gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "three-panel-grille-gate",
+    "name": "Three-panel grille gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/three-panel-grille-gate.webp",
+        "small": "/images/projects/three-panel-grille-gate-small.webp",
+        "width": 1152,
+        "height": 864,
+        "alt": "Three-panel grille gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "red-inset-courtyard-gate",
+    "name": "Red-inset courtyard gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/red-inset-courtyard-gate.webp",
+        "small": "/images/projects/red-inset-courtyard-gate-small.webp",
+        "width": 1152,
+        "height": 524,
+        "alt": "Red-inset courtyard gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "four-panel-floral-gate",
+    "name": "Four-panel floral gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/four-panel-floral-gate.webp",
+        "small": "/images/projects/four-panel-floral-gate-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Four-panel floral gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "orange-panel-grille-door",
+    "name": "Orange-panel grille door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/orange-panel-grille-door.webp",
+        "small": "/images/projects/orange-panel-grille-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Orange-panel grille door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "floral-medallion-double-door",
+    "name": "Floral-medallion double door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/floral-medallion-double-door.webp",
+        "small": "/images/projects/floral-medallion-double-door-small.webp",
+        "width": 960,
+        "height": 1280,
+        "alt": "Floral-medallion double door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "rose-panel-frontage-gate",
+    "name": "Rose-panel frontage gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/rose-panel-frontage-gate.webp",
+        "small": "/images/projects/rose-panel-frontage-gate-small.webp",
+        "width": 1500,
+        "height": 692,
+        "alt": "Rose-panel frontage gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "twin-medallion-entry-door",
+    "name": "Twin-medallion entry door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/twin-medallion-entry-door.webp",
+        "small": "/images/projects/twin-medallion-entry-door-small.webp",
+        "width": 1012,
+        "height": 1350,
+        "alt": "Twin-medallion entry door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "veranda-enclosure",
+    "name": "Veranda enclosure",
+    "category": "Custom grills",
+    "images": [
+      {
+        "src": "/images/projects/veranda-enclosure.webp",
+        "small": "/images/projects/veranda-enclosure-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Veranda enclosure photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "rose-panel-grille-door",
+    "name": "Rose-panel grille door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/rose-panel-grille-door.webp",
+        "small": "/images/projects/rose-panel-grille-door-small.webp",
+        "width": 524,
+        "height": 1152,
+        "alt": "Rose-panel grille door photographed at the site"
+      },
+      {
+        "src": "/images/projects/rose-panel-grille-door-detail.webp",
+        "small": "/images/projects/rose-panel-grille-door-detail-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Rose-panel grille door photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "vertical-wood-tone-entry-door",
+    "name": "Vertical wood-tone entry door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/vertical-wood-tone-entry-door.webp",
+        "small": "/images/projects/vertical-wood-tone-entry-door-small.webp",
+        "width": 736,
+        "height": 977,
+        "alt": "Vertical wood-tone entry door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "scrollwork-double-door",
+    "name": "Scrollwork double door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/scrollwork-double-door.webp",
+        "small": "/images/projects/scrollwork-double-door-small.webp",
+        "width": 736,
+        "height": 736,
+        "alt": "Scrollwork double door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "two-tone-grille-door",
+    "name": "Two-tone grille door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/two-tone-grille-door.webp",
+        "small": "/images/projects/two-tone-grille-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Two-tone grille door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "corner-veranda-enclosure",
+    "name": "Corner veranda enclosure",
+    "category": "Custom grills",
+    "images": [
+      {
+        "src": "/images/projects/corner-veranda-enclosure.webp",
+        "small": "/images/projects/corner-veranda-enclosure-small.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Corner veranda enclosure photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "tiled-porch-entry-door",
+    "name": "Tiled-porch entry door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/tiled-porch-entry-door.webp",
+        "small": "/images/projects/tiled-porch-entry-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Tiled-porch entry door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "diamond-pattern-double-door",
+    "name": "Diamond-pattern double door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/diamond-pattern-double-door.webp",
+        "small": "/images/projects/diamond-pattern-double-door-small.webp",
+        "width": 735,
+        "height": 979,
+        "alt": "Diamond-pattern double door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "golden-panel-entrance-gate",
+    "name": "Golden-panel entrance gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/golden-panel-entrance-gate.webp",
+        "small": "/images/projects/golden-panel-entrance-gate-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Golden-panel entrance gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "horizontal-inset-entry-door",
+    "name": "Horizontal-inset entry door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/horizontal-inset-entry-door.webp",
+        "small": "/images/projects/horizontal-inset-entry-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Horizontal-inset entry door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "open-grille-entry-door",
+    "name": "Open grille entry door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/open-grille-entry-door.webp",
+        "small": "/images/projects/open-grille-entry-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Open grille entry door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "stone-porch-entry-door",
+    "name": "Stone-porch entry door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/stone-porch-entry-door.webp",
+        "small": "/images/projects/stone-porch-entry-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Stone-porch entry door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "blue-panel-frontage-gate",
+    "name": "Blue-panel frontage gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/blue-panel-frontage-gate.webp",
+        "small": "/images/projects/blue-panel-frontage-gate-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Blue-panel frontage gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "green-grille-door",
+    "name": "Green grille door",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/green-grille-door.webp",
+        "small": "/images/projects/green-grille-door-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Green grille door photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "striped-frontage-gate",
+    "name": "Striped frontage gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/striped-frontage-gate.webp",
+        "small": "/images/projects/striped-frontage-gate-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Striped frontage gate photographed at the site"
+      },
+      {
+        "src": "/images/projects/striped-frontage-gate-detail.webp",
+        "small": "/images/projects/striped-frontage-gate-detail-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Striped frontage gate photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "horizontal-window-grill",
+    "name": "Horizontal window grill",
+    "category": "Window grills",
+    "images": [
+      {
+        "src": "/images/projects/horizontal-window-grill.webp",
+        "small": "/images/projects/horizontal-window-grill-small.webp",
+        "width": 720,
+        "height": 954,
+        "alt": "Horizontal window grill photographed at the site"
+      },
+      {
+        "src": "/images/projects/horizontal-window-grill-detail.webp",
+        "small": "/images/projects/horizontal-window-grill-detail-small.webp",
+        "width": 633,
+        "height": 1126,
+        "alt": "Horizontal window grill photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "fan-pattern-window-grill",
+    "name": "Fan-pattern window grill",
+    "category": "Window grills",
+    "images": [
+      {
+        "src": "/images/projects/fan-pattern-window-grill.webp",
+        "small": "/images/projects/fan-pattern-window-grill-small.webp",
+        "width": 720,
+        "height": 1280,
+        "alt": "Fan-pattern window grill photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "curved-window-grill",
+    "name": "Curved window grill",
+    "category": "Window grills",
+    "images": [
+      {
+        "src": "/images/projects/curved-window-grill.webp",
+        "small": "/images/projects/curved-window-grill-small.webp",
+        "width": 736,
+        "height": 981,
+        "alt": "Curved window grill photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "vertical-window-grill",
+    "name": "Vertical window grill",
+    "category": "Window grills",
+    "images": [
+      {
+        "src": "/images/projects/vertical-window-grill.webp",
+        "small": "/images/projects/vertical-window-grill-small.webp",
+        "width": 736,
+        "height": 991,
+        "alt": "Vertical window grill photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "full-width-porch-gate",
+    "name": "Full-width porch gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/full-width-porch-gate.webp",
+        "small": "/images/projects/full-width-porch-gate-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Full-width porch gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "recessed-porch-gate",
+    "name": "Recessed porch gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/recessed-porch-gate.webp",
+        "small": "/images/projects/recessed-porch-gate-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Recessed porch gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "wide-veranda-gate",
+    "name": "Wide veranda gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/wide-veranda-gate.webp",
+        "small": "/images/projects/wide-veranda-gate-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Wide veranda gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "two-tone-porch-enclosure",
+    "name": "Two-tone porch enclosure",
+    "category": "Doors",
+    "images": [
+      {
+        "src": "/images/projects/two-tone-porch-enclosure.webp",
+        "small": "/images/projects/two-tone-porch-enclosure-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Two-tone porch enclosure photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "continuous-balcony-rails",
+    "name": "Continuous balcony rails",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/continuous-balcony-rails.webp",
+        "small": "/images/projects/continuous-balcony-rails-small.webp",
+        "width": 736,
+        "height": 981,
+        "alt": "Continuous balcony rails photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "landing-handrail",
+    "name": "Landing handrail",
+    "category": "Handrails",
+    "images": [
+      {
+        "src": "/images/projects/landing-handrail.webp",
+        "small": "/images/projects/landing-handrail-small.webp",
+        "width": 736,
+        "height": 1308,
+        "alt": "Landing handrail photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "horizontal-terrace-railing",
+    "name": "Horizontal terrace railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/horizontal-terrace-railing.webp",
+        "small": "/images/projects/horizontal-terrace-railing-small.webp",
+        "width": 736,
+        "height": 552,
+        "alt": "Horizontal terrace railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "baluster-balcony-railing",
+    "name": "Baluster balcony railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/baluster-balcony-railing.webp",
+        "small": "/images/projects/baluster-balcony-railing-small.webp",
+        "width": 736,
+        "height": 1307,
+        "alt": "Baluster balcony railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "glass-panel-balcony-railing",
+    "name": "Glass-panel balcony railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/glass-panel-balcony-railing.webp",
+        "small": "/images/projects/glass-panel-balcony-railing-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Glass-panel balcony railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "recessed-glass-balcony",
+    "name": "Recessed glass balcony",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/recessed-glass-balcony.webp",
+        "small": "/images/projects/recessed-glass-balcony-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Recessed glass balcony photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "etched-glass-corner-railing",
+    "name": "Etched-glass corner railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/etched-glass-corner-railing.webp",
+        "small": "/images/projects/etched-glass-corner-railing-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Etched-glass corner railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "upper-floor-glass-railing",
+    "name": "Upper-floor glass railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/upper-floor-glass-railing.webp",
+        "small": "/images/projects/upper-floor-glass-railing-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Upper-floor glass railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "floral-glass-terrace-railing",
+    "name": "Floral glass terrace railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/floral-glass-terrace-railing.webp",
+        "small": "/images/projects/floral-glass-terrace-railing-small.webp",
+        "width": 736,
+        "height": 981,
+        "alt": "Floral glass terrace railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "roof-terrace-rails",
+    "name": "Roof terrace rails",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/roof-terrace-rails.webp",
+        "small": "/images/projects/roof-terrace-rails-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Roof terrace rails photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "inset-balcony-guardrail",
+    "name": "Inset balcony guardrail",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/inset-balcony-guardrail.webp",
+        "small": "/images/projects/inset-balcony-guardrail-small.webp",
+        "width": 736,
+        "height": 1308,
+        "alt": "Inset balcony guardrail photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "polished-horizontal-railing",
+    "name": "Polished horizontal railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/polished-horizontal-railing.webp",
+        "small": "/images/projects/polished-horizontal-railing-small.webp",
+        "width": 736,
+        "height": 1308,
+        "alt": "Polished horizontal railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "tinted-balcony-panels",
+    "name": "Tinted balcony panels",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/tinted-balcony-panels.webp",
+        "small": "/images/projects/tinted-balcony-panels-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Tinted balcony panels photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "frosted-glass-balcony",
+    "name": "Frosted glass balcony",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/frosted-glass-balcony.webp",
+        "small": "/images/projects/frosted-glass-balcony-small.webp",
+        "width": 736,
+        "height": 981,
+        "alt": "Frosted glass balcony photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "full-width-glass-balcony",
+    "name": "Full-width glass balcony",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/full-width-glass-balcony.webp",
+        "small": "/images/projects/full-width-glass-balcony-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Full-width glass balcony photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "geometric-corner-railing",
+    "name": "Geometric corner railing",
+    "category": "Balcony railings",
+    "images": [
+      {
+        "src": "/images/projects/geometric-corner-railing.webp",
+        "small": "/images/projects/geometric-corner-railing-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Geometric corner railing photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "inset-panel-driveway-gate",
+    "name": "Inset-panel driveway gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/inset-panel-driveway-gate.webp",
+        "small": "/images/projects/inset-panel-driveway-gate-small.webp",
+        "width": 1040,
+        "height": 780,
+        "alt": "Inset-panel driveway gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "orange-frontage-gate",
+    "name": "Orange frontage gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/orange-frontage-gate.webp",
+        "small": "/images/projects/orange-frontage-gate-small.webp",
+        "width": 1156,
+        "height": 534,
+        "alt": "Orange frontage gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "floral-panel-courtyard-gate",
+    "name": "Floral-panel courtyard gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/floral-panel-courtyard-gate.webp",
+        "small": "/images/projects/floral-panel-courtyard-gate-small.webp",
+        "width": 1280,
+        "height": 590,
+        "alt": "Floral-panel courtyard gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "compact-front-gate",
+    "name": "Compact front gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/compact-front-gate.webp",
+        "small": "/images/projects/compact-front-gate-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Compact front gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "wood-tone-driveway-gate",
+    "name": "Wood-tone driveway gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/wood-tone-driveway-gate.webp",
+        "small": "/images/projects/wood-tone-driveway-gate-small.webp",
+        "width": 1500,
+        "height": 1125,
+        "alt": "Wood-tone driveway gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "vertical-panel-street-gate",
+    "name": "Vertical-panel street gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/vertical-panel-street-gate.webp",
+        "small": "/images/projects/vertical-panel-street-gate-small.webp",
+        "width": 1500,
+        "height": 1199,
+        "alt": "Vertical-panel street gate photographed at the site"
+      },
+      {
+        "src": "/images/projects/vertical-panel-street-gate-detail.webp",
+        "small": "/images/projects/vertical-panel-street-gate-detail-small.webp",
+        "width": 1500,
+        "height": 1199,
+        "alt": "Vertical-panel street gate photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "garden-entrance-gate",
+    "name": "Garden entrance gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/garden-entrance-gate.webp",
+        "small": "/images/projects/garden-entrance-gate-small.webp",
+        "width": 736,
+        "height": 552,
+        "alt": "Garden entrance gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "horizontal-panel-gate-leaves",
+    "name": "Horizontal-panel gate leaves",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/horizontal-panel-gate-leaves.webp",
+        "small": "/images/projects/horizontal-panel-gate-leaves-small.webp",
+        "width": 624,
+        "height": 1350,
+        "alt": "Horizontal-panel gate leaves photographed at the site"
+      },
+      {
+        "src": "/images/projects/horizontal-panel-gate-leaves-detail.webp",
+        "small": "/images/projects/horizontal-panel-gate-leaves-detail-small.webp",
+        "width": 759,
+        "height": 1350,
+        "alt": "Horizontal-panel gate leaves photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "linear-courtyard-gate",
+    "name": "Linear courtyard gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/linear-courtyard-gate.webp",
+        "small": "/images/projects/linear-courtyard-gate-small.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Linear courtyard gate photographed at the site"
+      },
+      {
+        "src": "/images/projects/linear-courtyard-gate-detail.webp",
+        "small": "/images/projects/linear-courtyard-gate-detail-small.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Linear courtyard gate photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "floral-band-driveway-gate",
+    "name": "Floral-band driveway gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/floral-band-driveway-gate.webp",
+        "small": "/images/projects/floral-band-driveway-gate-small.webp",
+        "width": 735,
+        "height": 413,
+        "alt": "Floral-band driveway gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "green-inlay-gate-panel",
+    "name": "Green-inlay gate panel",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/green-inlay-gate-panel.webp",
+        "small": "/images/projects/green-inlay-gate-panel-small.webp",
+        "width": 703,
+        "height": 1350,
+        "alt": "Green-inlay gate panel photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "slatted-driveway-gate",
+    "name": "Slatted driveway gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/slatted-driveway-gate.webp",
+        "small": "/images/projects/slatted-driveway-gate-small.webp",
+        "width": 1500,
+        "height": 844,
+        "alt": "Slatted driveway gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "decorative-double-gate",
+    "name": "Decorative double gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/decorative-double-gate.webp",
+        "small": "/images/projects/decorative-double-gate-small.webp",
+        "width": 631,
+        "height": 468,
+        "alt": "Decorative double gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "horizontal-slat-entrance-gate",
+    "name": "Horizontal-slat entrance gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/horizontal-slat-entrance-gate.webp",
+        "small": "/images/projects/horizontal-slat-entrance-gate-small.webp",
+        "width": 602,
+        "height": 1350,
+        "alt": "Horizontal-slat entrance gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "polished-band-double-gate",
+    "name": "Polished-band double gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/polished-band-double-gate.webp",
+        "small": "/images/projects/polished-band-double-gate-small.webp",
+        "width": 736,
+        "height": 552,
+        "alt": "Polished-band double gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "curved-panel-courtyard-gate",
+    "name": "Curved-panel courtyard gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/curved-panel-courtyard-gate.webp",
+        "small": "/images/projects/curved-panel-courtyard-gate-small.webp",
+        "width": 1152,
+        "height": 864,
+        "alt": "Curved-panel courtyard gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "amber-panel-street-gate",
+    "name": "Amber-panel street gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/amber-panel-street-gate.webp",
+        "small": "/images/projects/amber-panel-street-gate-small.webp",
+        "width": 1152,
+        "height": 532,
+        "alt": "Amber-panel street gate photographed at the site"
+      },
+      {
+        "src": "/images/projects/amber-panel-street-gate-detail.webp",
+        "small": "/images/projects/amber-panel-street-gate-detail-small.webp",
+        "width": 1152,
+        "height": 864,
+        "alt": "Amber-panel street gate photographed at the site from a second angle"
+      }
+    ]
+  },
+  {
+    "id": "dark-panel-entrance-gate",
+    "name": "Dark-panel entrance gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/dark-panel-entrance-gate.webp",
+        "small": "/images/projects/dark-panel-entrance-gate-small.webp",
+        "width": 1500,
+        "height": 682,
+        "alt": "Dark-panel entrance gate photographed at the site"
+      }
+    ]
+  },
+  {
+    "id": "graphite-panel-driveway-gate",
+    "name": "Graphite-panel driveway gate",
+    "category": "Gates",
+    "images": [
+      {
+        "src": "/images/projects/graphite-panel-driveway-gate.webp",
+        "small": "/images/projects/graphite-panel-driveway-gate-small.webp",
+        "width": 1080,
+        "height": 603,
+        "alt": "Graphite-panel driveway gate photographed at the site"
+      }
+    ]
+  }
+]

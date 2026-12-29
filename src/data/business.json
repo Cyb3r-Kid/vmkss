@@ -1,0 +1,25 @@
+{
+  "name": "VMK SS STEEL",
+  "descriptor": "Sales & Welding Works",
+  "primaryPhone": "+91 96552 40422",
+  "alternatePhone": "+91 95667 64742",
+  "whatsApp": "919655240422",
+  "town": "Ulundurpet",
+  "region": "Tamil Nadu",
+  "postalCode": "606107",
+  "country": "IN",
+  "mapsUrl": null,
+  "email": null,
+  "hours": null,
+  "social": [],
+  "colours": {
+    "dark": "#171A1D",
+    "charcoal": "#23282D",
+    "silver": "#BFC5C9",
+    "paper": "#F5F4F0",
+    "white": "#FFFFFF",
+    "orange": "#E96B35",
+    "green": "#23784D",
+    "muted": "#858C90"
+  }
+}
